@@ -2,13 +2,7 @@ import Link from "next/link";
 import type { PublicSettings } from "@/lib/settings";
 import { telHref, whatsappHref } from "@/lib/whatsapp";
 
-export function SiteFooter({
-  settings,
-  isAdmin = false,
-}: {
-  settings: PublicSettings;
-  isAdmin?: boolean;
-}) {
+export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const whatsapp = settings.whatsappNumber
     ? whatsappHref(settings.whatsappNumber, `Hello ${settings.businessName}, I have a question.`)
     : null;
@@ -32,11 +26,6 @@ export function SiteFooter({
             <li>
               <Link href="/#contact" className="inline-flex min-h-11 items-center hover:text-brass">
                 Contact
-              </Link>
-            </li>
-            <li>
-              <Link href="/admin" className="hover:text-brass">
-                {isAdmin ? "Dashboard" : "Login"}
               </Link>
             </li>
           </ul>

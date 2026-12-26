@@ -50,15 +50,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       items: order.items,
     }),
   );
-  const paid = order.status === "PAID" || order.status === "FULFILLED";
-
   const nextStep =
     order.paymentMethod === "TRANSFER" && order.status === "PENDING"
       ? "We have your transfer notice. A receipt email arrives once the atelier confirms payment."
       : order.paymentMethod === "WHATSAPP"
         ? "Your order is saved. Continue on WhatsApp below — the atelier will reply in that chat."
         : order.status === "PAID" || order.status === "FULFILLED"
-          ? "Payment is confirmed. Your invoice and receipt are ready to download."
+          ? "Payment is confirmed. Your order is ready for the atelier."
           : "We are waiting for payment confirmation.";
 
   return (
@@ -93,44 +91,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <p className="font-medium">{settings.accountNumber}</p>
         </section>
       ) : null}
-      <section className="mt-8 border border-line bg-paper p-5">
-        <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">
-          {paid ? "Receipt" : "Invoice"}
-        </p>
-        <p className="mt-3 text-sm leading-7 text-ink-soft">
-          {settings.businessName}
-          {settings.businessAddress ? ` · ${settings.businessAddress}` : ""}
-        </p>
-        {paid ? (
-          <p className="mt-6 text-center font-serif text-2xl tracking-wide">Thank you, come again.</p>
-        ) : null}
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a
-            href={`/order/${order.id}/pdf?kind=invoice`}
-            className="inline-flex h-12 items-center border border-ink px-5 text-sm"
-          >
-            Download invoice
-          </a>
-          {paid ? (
-            <a
-              href={`/order/${order.id}/pdf?kind=receipt`}
-              className="inline-flex h-12 items-center border border-ink px-5 text-sm"
-            >
-              Download receipt
-            </a>
-          ) : null}
-          {chat ? (
-            <a
-              href={chat}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-12 items-center bg-ink px-5 text-sm text-cream"
-            >
-              Continue on WhatsApp
-            </a>
-          ) : null}
-        </div>
-      </section>
+      {chat ? (
+        <a
+          href={chat}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-8 inline-flex h-12 items-center bg-ink px-5 text-sm text-cream"
+        >
+          Continue on WhatsApp
+        </a>
+      ) : null}
       <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-ink px-6 text-sm">
         Continue browsing
       </Link>

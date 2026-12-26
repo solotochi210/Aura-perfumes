@@ -205,15 +205,28 @@ export async function markOrderPaid(orderId: string) {
       include: placedInclude,
     });
     if (!existing) return null;
-    if (existing.status === "CANCELLED") return { order: existing, changed: false };
-    if (existing.status === "PAID" || existing.status === "FULFILLED") {
+    if (existing.status !== "PENDING") {
       return { order: existing, changed: false };
     }
-    const order = await tx.order.update({
-      where: { id: orderId },
+
+    const transitioned = await tx.order.updateMany({
+      where: { id: orderId, status: "PENDING" },
       data: { status: "PAID" },
+    });
+    if (transitioned.count !== 1) {
+      const current = await tx.order.findUnique({
+        where: { id: orderId },
+        include: placedInclude,
+      });
+      return current ? { order: current, changed: false } : null;
+    }
+
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
       include: placedInclude,
     });
+    if (!order) throw new Error("Order was not found after the payment status update.");
+
     const phone = order.customerPhone.replace(/\D/g, "");
     if (phone) {
       const points = Math.floor(order.totalAmount / 10000);

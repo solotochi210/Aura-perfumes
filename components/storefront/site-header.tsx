@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,21 +11,24 @@ const container = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const logoSrc =
   "https://dodptt9f4zk9h.cloudfront.net/stores/294798/da31fd5d-07dc-4849-91be-91e1c034f75a.jpeg";
 
+const subscribeToCartHydration = (onStoreChange: () => void) =>
+  useCart.persist.onFinishHydration(onStoreChange);
+const getCartHydrationSnapshot = () => useCart.persist.hasHydrated();
+const getCartServerSnapshot = () => false;
+
 export function SiteHeader({
   businessName,
-  isAdmin,
 }: {
   businessName: string;
-  isAdmin: boolean;
 }) {
   const items = useCart((state) => state.items);
   const open = useCart((state) => state.open);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    subscribeToCartHydration,
+    getCartHydrationSnapshot,
+    getCartServerSnapshot,
+  );
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -81,12 +84,6 @@ export function SiteHeader({
           />
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link
-            href="/admin"
-            className="hidden h-11 items-center px-2 text-xs uppercase tracking-[0.18em] text-ink-soft transition hover:text-ink sm:inline-flex"
-          >
-            {isAdmin ? "Dashboard" : "Login"}
-          </Link>
           <button
             type="button"
             onClick={open}
@@ -136,9 +133,6 @@ export function SiteHeader({
           </Link>
           <Link href="/#contact" onClick={closeMenu} className="flex h-12 items-center text-sm uppercase tracking-[0.18em]">
             Contact
-          </Link>
-          <Link href="/admin" onClick={closeMenu} className="flex h-12 items-center text-sm uppercase tracking-[0.18em]">
-            {isAdmin ? "Dashboard" : "Login"}
           </Link>
         </nav>
       ) : null}
