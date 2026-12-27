@@ -55,7 +55,7 @@ export async function consumePublicRateLimit(
   const since = new Date(Date.now() - windowMs);
 
   return db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`;
     await tx.loginAttempt.deleteMany({ where: { key, createdAt: { lt: since } } });
     const count = await tx.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
     if (count >= limit) return false;

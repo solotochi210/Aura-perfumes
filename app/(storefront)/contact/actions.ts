@@ -37,6 +37,7 @@ export async function sendEnquiry(input: unknown) {
     }
     return { ok: true as const };
   } catch (error) {
+    console.error("Enquiry failed", error instanceof Error ? error.message : "unknown");
     return { ok: false as const, error: actionError(error, "We could not send your message.") };
   }
 }
