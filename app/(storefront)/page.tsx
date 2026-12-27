@@ -12,7 +12,7 @@ const shell = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const heroImage =
   "https://dodptt9f4zk9h.cloudfront.net/stores/294798/media/2999f189b913447a47915d53100ff75564fa0a2d.jpeg";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [featured, settings] = await Promise.all([listFeaturedProducts(), getPublicSettings()]);
@@ -97,11 +97,10 @@ export default async function HomePage() {
           </p>
         ) : (
           <div className="grid grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((product, index) => (
+            {featured.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                priority={index < 2}
               />
             ))}
           </div>
