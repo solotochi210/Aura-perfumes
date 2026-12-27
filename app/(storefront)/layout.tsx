@@ -5,8 +5,6 @@ import { CartDrawer } from "@/components/storefront/cart-drawer";
 import { VisitBeacon } from "@/components/storefront/visit-beacon";
 import { getPublicSettings } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
-
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
 

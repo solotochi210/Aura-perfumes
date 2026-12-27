@@ -12,6 +12,8 @@ const shell = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const heroImage =
   "https://dodptt9f4zk9h.cloudfront.net/stores/294798/media/2999f189b913447a47915d53100ff75564fa0a2d.jpeg";
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const [featured, settings] = await Promise.all([listFeaturedProducts(), getPublicSettings()]);
   const whatsapp = settings.whatsappNumber
