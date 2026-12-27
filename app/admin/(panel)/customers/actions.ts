@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { writeAdminAudit } from "@/lib/admin-audit";
 import { listCustomers } from "@/lib/analytics";
-import { db } from "@/lib/db";
+import { dbTransaction } from "@/lib/db";
 import { sendMarketingEmail, sendOrderMailSafely } from "@/lib/email";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { nairaToKobo } from "@/lib/money";
@@ -15,7 +15,7 @@ export async function createGiftCard(input: unknown): Promise<ActionResult> {
   try {
     const data = giftCardSchema.parse(input);
     const amount = nairaToKobo(data.amountNaira);
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       const card = await tx.giftCard.create({
         data: {
           code: data.code.toUpperCase(),
@@ -62,7 +62,7 @@ export async function sendCampaign(input: unknown): Promise<ActionResult> {
       const apiKey = process.env.TERMII_API_KEY;
       const sender = process.env.TERMII_SENDER_ID;
       if (!apiKey || !sender) {
-        await db.$transaction(async (tx) => {
+        await dbTransaction(async (tx) => {
           const campaign = await tx.campaign.create({
             data: {
               channel: "SMS",
@@ -104,7 +104,7 @@ export async function sendCampaign(input: unknown): Promise<ActionResult> {
       }
     }
 
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       const campaign = await tx.campaign.create({
         data: {
           channel: data.channel,

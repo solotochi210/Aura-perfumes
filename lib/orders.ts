@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { revalidateCatalog } from "@/lib/cache-tags";
-import { db, withDatabase } from "@/lib/db";
+import { db, dbTransaction, withDatabase } from "@/lib/db";
 import {
   notifyAdminOfOrder,
   sendOrderConfirmation,
@@ -118,15 +118,31 @@ async function calculateTotals(
   includeDeliveryFee = true,
 ): Promise<CheckoutTotals> {
   const ids = input.items.map((item) => item.productId);
+  if (ids.length > 0) {
+    await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" IN (${Prisma.join(ids)}) FOR UPDATE`;
+  }
   const products = await tx.product.findMany({ where: { id: { in: ids } } });
   if (products.length !== new Set(ids).size) {
     throw new Error("One or more perfumes are no longer available.");
   }
 
+  const pendingItems = await tx.orderItem.findMany({
+    where: {
+      productId: { in: ids },
+      order: { stockHeld: false, status: { in: ["PENDING", "AWAITING_CONFIRMATION"] } },
+    },
+    select: { productId: true, quantity: true },
+  });
+  const pendingQty = new Map<string, number>();
+  for (const item of pendingItems) {
+    pendingQty.set(item.productId, (pendingQty.get(item.productId) ?? 0) + item.quantity);
+  }
+
   const byId = new Map(products.map((product) => [product.id, product]));
   const items = input.items.map((item) => {
     const product = byId.get(item.productId);
-    if (!product || product.stockStatus === "SOLD" || product.stockQty < item.quantity) {
+    const reserved = pendingQty.get(item.productId) ?? 0;
+    if (!product || product.stockStatus === "SOLD" || product.stockQty - reserved < item.quantity) {
       throw new Error(`${product?.name ?? "A perfume"} does not have enough stock.`);
     }
     return {
@@ -160,7 +176,7 @@ async function calculateTotals(
 }
 
 export async function getCheckoutQuote(input: CheckoutQuoteInput) {
-  return db.$transaction(async (tx) => {
+  return dbTransaction(async (tx) => {
     const totals = await calculateTotals(tx, input);
     return {
       items: totals.items.map(({ productId, name, sizeMl, quantity, unitPrice }) => ({
@@ -198,7 +214,7 @@ export async function createPendingOrder(
 
   let result: { order: OrderWithItems; created: boolean };
   try {
-    result = await db.$transaction(async (tx) => {
+    result = await dbTransaction(async (tx) => {
       if (input.checkoutKey) {
         const existing = await tx.order.findUnique({
           where: { checkoutKey: input.checkoutKey },
@@ -248,6 +264,7 @@ export async function createPendingOrder(
           paymentMethod: input.paymentMethod,
           channel: extras?.channel ?? "WEBSITE",
           checkoutKey: input.checkoutKey,
+          stockHeld: Boolean(extras?.manualPaid),
           items: {
             create: totals.items.map((item) => ({
               productId: item.productId,
@@ -260,8 +277,10 @@ export async function createPendingOrder(
         include: placedInclude,
       });
 
-      for (const item of totals.items) {
-        await takeStock(tx, item.productId, item.quantity, `Sold ${item.quantity} on ${publicRef}`);
+      if (extras?.manualPaid) {
+        for (const item of totals.items) {
+          await takeStock(tx, item.productId, item.quantity, `Sold ${item.quantity} on ${publicRef}`);
+        }
       }
 
       if (extras?.manualPaid && extras.adminId) {
@@ -305,8 +324,39 @@ export async function createPendingOrder(
     revalidateCatalog();
     revalidatePath("/shop");
     revalidatePath("/");
+    revalidatePath("/(storefront)/product/[slug]", "page");
+    revalidatePath("/admin");
+    revalidatePath("/admin/orders");
   }
   return { record: result.order, placed, created: result.created };
+}
+
+function revalidateOrderSurfaces(orderId: string) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath(`/order/${orderId}`);
+  revalidatePath("/admin/products");
+  revalidatePath("/admin/customers");
+  revalidateCatalog();
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath("/(storefront)/product/[slug]", "page");
+}
+
+async function holdOrderStock(tx: Prisma.TransactionClient, orderId: string) {
+  const order = await tx.order.findUnique({
+    where: { id: orderId },
+    include: { items: true },
+  });
+  if (!order || order.stockHeld) return;
+  for (const item of order.items) {
+    await takeStock(tx, item.productId, item.quantity, `Sold ${item.quantity} on ${order.publicRef}`);
+  }
+  await tx.order.update({
+    where: { id: orderId },
+    data: { stockHeld: true },
+  });
 }
 
 export async function createManualOrder(input: {
@@ -380,10 +430,17 @@ async function restoreReservation(tx: Prisma.TransactionClient, order: {
   publicRef: string;
   giftCardId: string | null;
   giftCardDiscount: number;
+  stockHeld: boolean;
   items: { productId: string; quantity: number }[];
 }) {
-  for (const item of order.items) {
-    await returnStock(tx, item.productId, item.quantity, `Returned ${item.quantity} from ${order.publicRef}`);
+  if (order.stockHeld) {
+    for (const item of order.items) {
+      await returnStock(tx, item.productId, item.quantity, `Returned ${item.quantity} from ${order.publicRef}`);
+    }
+    await tx.order.updateMany({
+      where: { id: order.id },
+      data: { stockHeld: false },
+    });
   }
   if (order.giftCardId && order.giftCardDiscount > 0) {
     await tx.giftCard.updateMany({
@@ -394,7 +451,7 @@ async function restoreReservation(tx: Prisma.TransactionClient, order: {
 }
 
 export async function cancelOrder(orderId: string, adminId?: string) {
-  const changed = await db.$transaction(async (tx) => {
+  const changed = await dbTransaction(async (tx) => {
     const existing = await tx.order.findUnique({
       where: { id: orderId },
       include: { items: true },
@@ -428,19 +485,12 @@ export async function cancelOrder(orderId: string, adminId?: string) {
     return true;
   });
 
-  if (changed) {
-    revalidatePath("/admin");
-    revalidatePath("/admin/orders");
-    revalidatePath(`/admin/orders/${orderId}`);
-    revalidatePath(`/order/${orderId}`);
-    revalidateCatalog();
-    revalidatePath("/shop");
-  }
+  if (changed) revalidateOrderSurfaces(orderId);
   return changed;
 }
 
 export async function reportTransferPaid(orderId: string) {
-  return db.$transaction(async (tx) => {
+  return dbTransaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order || order.paymentMethod !== "TRANSFER" || order.channel !== "WEBSITE") {
       return { ok: false as const, reason: "missing" as const };
@@ -482,7 +532,7 @@ export async function reviewTransferOrder(
   decision: "CONFIRM" | "REJECT",
   adminId: string,
 ) {
-  const result = await db.$transaction(async (tx) => {
+  const result = await dbTransaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id: orderId },
       include: { items: true },
@@ -499,6 +549,7 @@ export async function reviewTransferOrder(
     if (updated.count !== 1) return { ok: false as const };
 
     if (decision === "CONFIRM") {
+      await holdOrderStock(tx, orderId);
       await awardCustomerPoints(tx, order);
     } else {
       await restoreReservation(tx, order);
@@ -518,12 +569,7 @@ export async function reviewTransferOrder(
   });
 
   if (!result.ok) return false;
-  revalidatePath("/admin");
-  revalidatePath("/admin/orders");
-  revalidatePath(`/admin/orders/${orderId}`);
-  revalidatePath(`/order/${orderId}`);
-  revalidateCatalog();
-  revalidatePath("/shop");
+  revalidateOrderSurfaces(orderId);
   if (result.paid) {
     const order = await db.order.findUnique({ where: { id: orderId }, include: placedInclude });
     if (order) await sendPaidNotifications(orderId, toPlacedOrder(order));
@@ -531,8 +577,108 @@ export async function reviewTransferOrder(
   return true;
 }
 
+export async function confirmOrder(orderId: string, adminId: string) {
+  const order = await db.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, status: true, paymentMethod: true },
+  });
+  if (!order) return { ok: false as const, error: "That order is no longer available." };
+  if (order.status === "PAID" || order.status === "FULFILLED") return { ok: true as const };
+
+  if (
+    order.paymentMethod === "TRANSFER" &&
+    (order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION")
+  ) {
+    const result = await dbTransaction(async (tx) => {
+      const current = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+      if (
+        !current ||
+        current.paymentMethod !== "TRANSFER" ||
+        (current.status !== "PENDING" && current.status !== "AWAITING_CONFIRMATION")
+      ) {
+        return { ok: false as const };
+      }
+      const updated = await tx.order.updateMany({
+        where: {
+          id: orderId,
+          paymentMethod: "TRANSFER",
+          status: { in: ["PENDING", "AWAITING_CONFIRMATION"] },
+        },
+        data: { status: "PAID" },
+      });
+      if (updated.count !== 1) return { ok: false as const };
+      await holdOrderStock(tx, orderId);
+      await awardCustomerPoints(tx, current);
+      await tx.adminAuditLog.create({
+        data: {
+          adminId,
+          action: "TRANSFER_CONFIRMED",
+          entity: "Order",
+          entityId: orderId,
+          details: { publicRef: current.publicRef, totalAmount: current.totalAmount },
+        },
+      });
+      return { ok: true as const };
+    });
+    if (!result.ok) return { ok: false as const, error: "This transfer is no longer awaiting confirmation." };
+    revalidateOrderSurfaces(orderId);
+    const paid = await db.order.findUnique({ where: { id: orderId }, include: placedInclude });
+    if (paid) await sendPaidNotifications(orderId, toPlacedOrder(paid));
+    return { ok: true as const };
+  }
+
+  return { ok: false as const, error: "This order cannot be confirmed until payment is received." };
+}
+
+export async function deleteOrder(orderId: string, adminId: string) {
+  const deleted = await dbTransaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
+    if (!order) return false;
+
+    await restoreReservation(tx, order);
+
+    if (order.status === "PAID" || order.status === "FULFILLED") {
+      const phone = order.customerPhone.replace(/\D/g, "");
+      const points = Math.floor(order.totalAmount / 10000);
+      if (phone && points > 0) {
+        const customer = await tx.customer.findUnique({
+          where: { phone },
+          select: { points: true },
+        });
+        if (customer) {
+          await tx.customer.update({
+            where: { phone },
+            data: { points: Math.max(0, customer.points - points) },
+          });
+        }
+      }
+    }
+
+    await tx.order.delete({ where: { id: orderId } });
+    await tx.adminAuditLog.create({
+      data: {
+        adminId,
+        action: "ORDER_DELETED",
+        entity: "Order",
+        entityId: orderId,
+        details: { publicRef: order.publicRef, status: order.status },
+      },
+    });
+    return true;
+  });
+
+  if (deleted) revalidateOrderSurfaces(orderId);
+  return deleted;
+}
+
 export async function fulfillOrder(orderId: string, adminId: string) {
-  const updated = await db.$transaction(async (tx) => {
+  const updated = await dbTransaction(async (tx) => {
     const result = await tx.order.updateMany({
       where: { id: orderId, status: "PAID" },
       data: { status: "FULFILLED" },
@@ -566,7 +712,7 @@ async function sendPaidNotifications(orderId: string, placed: PlacedOrder) {
 
 export async function createPaystackAttempt(orderId: string, idempotencyKey: string) {
   try {
-    return await db.$transaction(async (tx) => {
+    return await dbTransaction(async (tx) => {
       const order = await tx.order.findUnique({ where: { id: orderId } });
       if (!order || order.paymentMethod !== "PAYSTACK") {
         throw new Error("This order is not eligible for Paystack.");
@@ -626,7 +772,7 @@ export async function savePaystackAuthorization(attemptId: string, authorization
 export async function failPaystackAttempt(attemptId: string) {
   const attempt = await db.paymentAttempt.findUnique({ where: { id: attemptId } });
   if (!attempt) return false;
-  await db.$transaction(async (tx) => {
+  await dbTransaction(async (tx) => {
     const current = await tx.paymentAttempt.findUnique({ where: { id: attemptId } });
     if (!current || current.status === "SUCCESS" || current.status === "REFUND_REQUIRED") return;
     await tx.paymentAttempt.updateMany({
@@ -644,9 +790,7 @@ export async function failPaystackAttempt(attemptId: string) {
     });
     if (cancelled.count === 1) await restoreReservation(tx, order);
   });
-  revalidateCatalog();
-  revalidatePath("/shop");
-  revalidatePath(`/order/${attempt.orderId}`);
+  revalidateOrderSurfaces(attempt.orderId);
   return true;
 }
 
@@ -662,7 +806,7 @@ export async function markPaidByReference(
   providerTransactionId: string,
 ) {
   try {
-    const result = await db.$transaction(async (tx) => {
+    const result = await dbTransaction(async (tx) => {
       const attempt = await tx.paymentAttempt.findUnique({ where: { reference } });
       const order = attempt
         ? await tx.order.findUnique({ where: { id: attempt.orderId }, include: placedInclude })
@@ -800,11 +944,13 @@ export async function markPaidByReference(
           data: { status: "SUCCESS", verifiedAt: new Date() },
         });
       }
+      await holdOrderStock(tx, order.id);
       await awardCustomerPoints(tx, order);
       return { ok: true as const, orderId: order.id, changed: true };
     });
 
     if (result.ok && result.changed) {
+      revalidateOrderSurfaces(result.orderId);
       const order = await db.order.findUnique({ where: { id: result.orderId }, include: placedInclude });
       if (order) await sendPaidNotifications(order.id, toPlacedOrder(order));
     } else if (result.ok || result.reason === "amount" || result.reason === "currency") {
@@ -828,7 +974,7 @@ export async function markPaidByReference(
           return { ok: true as const, orderId: duplicate.orderId, changed: false };
         }
         if (duplicateKind === "CONFLICT") throw error;
-        await db.$transaction(async (tx) => {
+        await dbTransaction(async (tx) => {
           await tx.paymentReceipt.update({
             where: { id: duplicate.id },
             data: { status: "REFUND_REQUIRED" },

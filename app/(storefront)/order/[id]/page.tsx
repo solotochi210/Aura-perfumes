@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { TransferPaymentReport } from "@/components/storefront/transfer-payment-report";
 import { OrderPaidCleanup } from "@/components/storefront/order-paid-cleanup";
-import { ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
+import { OrderStatusRefresh } from "@/components/storefront/order-status-refresh";
+import { CUSTOMER_ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
 import { formatDateTime, formatNaira } from "@/lib/money";
 import { failPaystackByReference, getPublicOrder, markPaidByReference } from "@/lib/orders";
 import { verifyPaystackTransaction } from "@/lib/paystack";
@@ -84,20 +85,21 @@ export default async function OrderPage({
         : order.status === "TRANSFER_REJECTED"
           ? "The transfer could not be confirmed. Contact us before starting another payment."
           : order.status === "PAID" || order.status === "FULFILLED"
-            ? "Payment is confirmed. Your order is accepted."
+            ? "Your order has been confirmed."
             : order.status === "CANCELLED"
               ? "This payment is cancelled and will not be fulfilled."
               : "We are waiting for payment confirmation.";
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
+      <OrderStatusRefresh active={order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION"} />
       {order.status === "PAID" || order.status === "FULFILLED" ? <OrderPaidCleanup /> : null}
       <p className="text-xs uppercase tracking-[0.28em] text-brass">
         {order.status === "PAID" || order.status === "FULFILLED" ? "Order" : "Payment"} {order.publicRef}
       </p>
       <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customerName}.</h1>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Badge tone={tone[order.status]}>{ORDER_STATUS_LABELS[order.status]}</Badge>
+        <Badge tone={tone[order.status]}>{CUSTOMER_ORDER_STATUS_LABELS[order.status]}</Badge>
         <Badge>{PAYMENT_LABELS[order.paymentMethod]}</Badge>
       </div>
       <p className="mt-6 text-sm leading-7 text-ink-soft">{nextStep}</p>

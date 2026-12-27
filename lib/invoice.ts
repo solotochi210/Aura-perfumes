@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
+import { dbTransaction } from "@/lib/db";
 
 export async function nextInvoiceNumber(orderId: string, kind: "INVOICE" | "RECEIPT") {
-  return db.$transaction(async (tx) => {
+  return dbTransaction(async (tx) => {
     const existing = await tx.invoice.findUnique({
       where: { orderId_kind: { orderId, kind } },
     });

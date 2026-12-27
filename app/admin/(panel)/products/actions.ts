@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { revalidateCatalog } from "@/lib/cache-tags";
 import { Prisma } from "@prisma/client";
 import { writeAdminAudit } from "@/lib/admin-audit";
-import { db } from "@/lib/db";
+import { db, dbTransaction } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { nairaToKobo } from "@/lib/money";
 import { requireAdmin } from "@/lib/require-admin";
@@ -27,7 +27,7 @@ export async function createProduct(input: unknown): Promise<ActionResult> {
   const session = await requireAdmin();
   try {
     const data = productFormSchema.parse(input);
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       const base = slugify(data.name);
       let slug = base;
       let suffix = 1;
@@ -78,7 +78,7 @@ export async function updateProduct(input: unknown): Promise<ActionResult> {
     const data = productEditSchema.parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
     if (!current) return { ok: false, error: "That perfume no longer exists." };
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.product.update({
         where: { id: data.id },
         data: {
@@ -122,7 +122,7 @@ export async function updateProductImages(input: unknown): Promise<ActionResult>
     const data = productEditSchema.pick({ id: true, images: true }).parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
     if (!current) return { ok: false, error: "That perfume no longer exists." };
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.product.update({
         where: { id: data.id },
         data: { images: data.images },
@@ -147,7 +147,7 @@ export async function updateProductInline(input: unknown): Promise<ActionResult>
     const data = inlineProductSchema.parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
     if (!current) return { ok: false, error: "That perfume no longer exists." };
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.product.update({
         where: { id: data.id },
         data: {
@@ -179,7 +179,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   try {
     const current = await db.product.findUnique({ where: { id } });
     if (!current) return { ok: false, error: "That perfume no longer exists." };
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.product.delete({ where: { id } });
       await writeAdminAudit(tx, {
         adminId: session.user.id,

@@ -72,6 +72,7 @@ export async function getDashboardMetrics() {
           customerName: true,
           totalAmount: true,
           status: true,
+          paymentMethod: true,
           createdAt: true,
         },
       }),

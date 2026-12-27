@@ -112,6 +112,7 @@ model Order {
   giftCardId       String?
   checkoutKey      String?          @unique
   refundRequired   Boolean          @default(false)
+  stockHeld        Boolean          @default(true)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
   items            OrderItem[]

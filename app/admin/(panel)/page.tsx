@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { EnquiryTable } from "@/components/admin/enquiry-table";
+import { OrderActions } from "@/components/admin/order-actions";
 import { getBusinessReport, getDashboardMetrics } from "@/lib/analytics";
 import { countOpenEnquiries, listOpenEnquiries } from "@/lib/enquiries";
 import { getPublicSettings } from "@/lib/settings";
@@ -183,6 +184,7 @@ export default async function DashboardPage({
                 <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
+                <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -199,6 +201,13 @@ export default async function DashboardPage({
                     <Badge>{ORDER_STATUS_LABELS[order.status as OrderStatus]}</Badge>
                   </TableCell>
                   <TableCell>{formatDate(order.createdAt)}</TableCell>
+                  <TableCell className="sticky right-0 bg-cream">
+                    <OrderActions
+                      id={order.id}
+                      status={order.status as OrderStatus}
+                      paymentMethod={order.paymentMethod}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -225,6 +234,7 @@ export default async function DashboardPage({
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
+                <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -245,6 +255,13 @@ export default async function DashboardPage({
                     ) : null}
                   </TableCell>
                   <TableCell>{formatDate(order.createdAt)}</TableCell>
+                  <TableCell className="sticky right-0 bg-cream">
+                    <OrderActions
+                      id={order.id}
+                      status={order.status as OrderStatus}
+                      paymentMethod={order.paymentMethod}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { createHash } from "crypto";
-import { db } from "@/lib/db";
+import { db, DB_TRANSACTION } from "@/lib/db";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
@@ -63,6 +63,6 @@ export async function consumePublicRateLimit(
       await tx.loginAttempt.create({ data: { key } });
       return true;
     },
-    { maxWait: 15_000, timeout: 20_000 },
+    DB_TRANSACTION,
   );
 }

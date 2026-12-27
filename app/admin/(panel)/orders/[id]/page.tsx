@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
+import { OrderActions } from "@/components/admin/order-actions";
 import { OrderStatusControl } from "@/components/admin/order-status-control";
 import { TransferReview } from "@/components/admin/transfer-review";
 import { ORDER_STATUS_LABELS, PAYMENT_LABELS } from "@/lib/constants";
@@ -109,9 +110,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </div>
       <div className="mt-8">
         <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted">Available actions</p>
-        <OrderStatusControl id={order.id} status={order.status} />
+        <OrderActions
+          id={order.id}
+          status={order.status}
+          paymentMethod={order.paymentMethod}
+          redirectOnDelete
+        />
+        <div className="mt-3">
+          <OrderStatusControl id={order.id} status={order.status} />
+        </div>
         <p className="mt-2 text-xs text-muted">
-          Only confirmed payments can be fulfilled. Unpaid orders can be cancelled.
+          Confirm a transfer after the money arrives. The customer page, shop stock, and dashboard update together. Delete removes the order and restores stock when it was already taken.
         </p>
       </div>
       {order.status === "AWAITING_CONFIRMATION" && order.paymentMethod === "TRANSFER" ? (

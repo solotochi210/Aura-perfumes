@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
 import { ManualOrderForm } from "@/components/admin/manual-order-form";
+import { OrderActions } from "@/components/admin/order-actions";
 import { OrderFilters } from "@/components/admin/order-filters";
 import { ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus, type PaymentMethod } from "@/lib/constants";
 import { formatDate, formatNaira } from "@/lib/money";
@@ -114,6 +115,7 @@ export default async function OrdersPage({
               <TableHead>Source</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Date</TableHead>
+              <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -138,6 +140,13 @@ export default async function OrdersPage({
                   ) : null}
                 </TableCell>
                 <TableCell>{formatDate(order.createdAt)}</TableCell>
+                <TableCell className="sticky right-0 bg-cream">
+                  <OrderActions
+                    id={order.id}
+                    status={order.status as OrderStatus}
+                    paymentMethod={order.paymentMethod as PaymentMethod}
+                  />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

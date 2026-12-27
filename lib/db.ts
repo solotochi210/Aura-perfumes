@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -34,6 +34,12 @@ if (globalForPrisma.prisma && globalForPrisma.prismaUrl !== url) {
 export const db =
   globalForPrisma.prisma ??
   (url ? new PrismaClient({ datasources: { db: { url } } }) : new PrismaClient());
+
+export const DB_TRANSACTION = { maxWait: 15_000, timeout: 20_000 } as const;
+
+export function dbTransaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) {
+  return db.$transaction(fn, DB_TRANSACTION);
+}
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;

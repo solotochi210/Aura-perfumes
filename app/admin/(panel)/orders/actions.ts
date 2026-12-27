@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { revalidateCatalog } from "@/lib/cache-tags";
 import { actionError, type ActionResult } from "@/lib/errors";
-import { cancelOrder, createManualOrder, fulfillOrder, reviewTransferOrder } from "@/lib/orders";
+import {
+  cancelOrder,
+  confirmOrder as confirmOrderRecord,
+  createManualOrder,
+  deleteOrder as deleteOrderRecord,
+  fulfillOrder,
+  reviewTransferOrder,
+} from "@/lib/orders";
 import { requireAdmin } from "@/lib/require-admin";
 import { manualOrderSchema, orderStatusSchema, transferReviewSchema } from "@/lib/validations/order";
 
@@ -18,6 +25,36 @@ export async function updateOrderStatus(input: unknown): Promise<ActionResult> {
     return { ok: true };
   } catch (error) {
     return { ok: false, error: actionError(error, "The order could not be updated.") };
+  }
+}
+
+export async function confirmAdminOrder(input: unknown): Promise<ActionResult> {
+  const session = await requireAdmin();
+  try {
+    const data = orderStatusSchema.pick({ id: true }).parse(input);
+    const result = await confirmOrderRecord(data.id, session.user.id);
+    if (!result.ok) return result;
+    revalidatePath("/admin");
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${data.id}`);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: actionError(error, "The order could not be confirmed.") };
+  }
+}
+
+export async function deleteAdminOrder(input: unknown): Promise<ActionResult> {
+  const session = await requireAdmin();
+  try {
+    const data = orderStatusSchema.pick({ id: true }).parse(input);
+    const deleted = await deleteOrderRecord(data.id, session.user.id);
+    if (!deleted) return { ok: false, error: "That order is no longer available." };
+    revalidatePath("/admin");
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin/customers");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: actionError(error, "The order could not be deleted.") };
   }
 }
 

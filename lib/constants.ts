@@ -32,8 +32,17 @@ export const STOCK_LABELS: Record<StockStatus, string> = {
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Pending",
   AWAITING_CONFIRMATION: "Awaiting confirmation",
-  PAID: "Paid",
+  PAID: "Confirmed",
   FULFILLED: "Fulfilled",
+  TRANSFER_REJECTED: "Transfer rejected",
+  CANCELLED: "Cancelled",
+};
+
+export const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: "Pending",
+  AWAITING_CONFIRMATION: "Awaiting confirmation",
+  PAID: "Confirmed",
+  FULFILLED: "Confirmed",
   TRANSFER_REJECTED: "Transfer rejected",
   CANCELLED: "Cancelled",
 };
@@ -43,6 +52,10 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   TRANSFER: "Bank transfer",
   WHATSAPP: "WhatsApp",
 };
+
+export function canConfirmOrder(status: OrderStatus, paymentMethod: PaymentMethod) {
+  return paymentMethod === "TRANSFER" && (status === "PENDING" || status === "AWAITING_CONFIRMATION");
+}
 
 export const DEFAULT_SETTINGS = {
   businessName: "Aurane",

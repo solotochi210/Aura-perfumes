@@ -20,7 +20,8 @@ export function ManualOrderForm({
       className="mb-8 grid gap-3 border border-line p-4 md:grid-cols-2"
       onSubmit={async (event) => {
         event.preventDefault();
-        const form = new FormData(event.currentTarget);
+        const formEl = event.currentTarget;
+        const form = new FormData(formEl);
         setPending(true);
         if (!productId) {
           setPending(false);
@@ -42,7 +43,7 @@ export function ManualOrderForm({
           return;
         }
         toast.success("Sale recorded");
-        event.currentTarget.reset();
+        formEl.reset();
         setProductId("");
         router.refresh();
       }}

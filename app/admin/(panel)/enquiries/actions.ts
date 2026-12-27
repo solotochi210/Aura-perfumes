@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { writeAdminAudit } from "@/lib/admin-audit";
-import { db } from "@/lib/db";
+import { db, dbTransaction } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { requireAdmin } from "@/lib/require-admin";
 import { enquiryIdSchema } from "@/lib/validations/enquiry";
@@ -23,7 +23,7 @@ export async function confirmEnquiry(input: unknown): Promise<ActionResult> {
     if (!enquiry) return { ok: false, error: "That message is no longer available." };
     if (enquiry.confirmedAt) return { ok: true };
 
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.enquiry.update({
         where: { id },
         data: { confirmedAt: new Date() },
@@ -52,7 +52,7 @@ export async function deleteEnquiry(input: unknown): Promise<ActionResult> {
     });
     if (!enquiry) return { ok: false, error: "That message is no longer available." };
 
-    await db.$transaction(async (tx) => {
+    await dbTransaction(async (tx) => {
       await tx.enquiry.delete({ where: { id } });
       await writeAdminAudit(tx, {
         adminId: session.user.id,
