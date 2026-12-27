@@ -3,6 +3,7 @@ import { renderInvoicePdf } from "@/components/pdf/invoice-document";
 import { db } from "@/lib/db";
 import { nextInvoiceNumber } from "@/lib/invoice";
 import { formatDate, formatNaira } from "@/lib/money";
+import { perfumeReceiptName, perfumeReceiptNames } from "@/lib/receipt";
 import { getPublicSettings } from "@/lib/settings";
 
 export async function orderPdfResponse(orderId: string, kind: "INVOICE" | "RECEIPT") {
@@ -30,9 +31,10 @@ export async function orderPdfResponse(orderId: string, kind: "INVOICE" | "RECEI
     customerEmail: order.customerEmail,
     deliveryAddress: order.deliveryAddress,
     items: order.items.map((item) => ({
-      label: `${item.product.name}${item.product.sizeMl > 0 ? ` · ${item.product.sizeMl}ml` : ""} × ${item.quantity}`,
+      label: `${perfumeReceiptName(item.product)} × ${item.quantity}`,
       amount: formatNaira(item.unitPrice * item.quantity),
     })),
+    perfumeNames: perfumeReceiptNames(order.items.map((item) => item.product)),
     deliveryFee: order.deliveryFee > 0 ? formatNaira(order.deliveryFee) : undefined,
     giftCardDiscount: order.giftCardDiscount > 0 ? formatNaira(order.giftCardDiscount) : undefined,
     total: formatNaira(order.totalAmount),

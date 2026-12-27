@@ -35,6 +35,7 @@ export function InvoiceDocument({
   customerEmail,
   deliveryAddress,
   items,
+  perfumeNames,
   deliveryFee,
   giftCardDiscount,
   total,
@@ -54,6 +55,7 @@ export function InvoiceDocument({
   customerEmail: string;
   deliveryAddress?: string;
   items: { label: string; amount: string }[];
+  perfumeNames?: string[];
   deliveryFee?: string;
   giftCardDiscount?: string;
   total: string;
@@ -66,7 +68,16 @@ export function InvoiceDocument({
       <Page size="A4" style={styles.page}>
         <Text style={styles.kicker}>{businessName}</Text>
         <Text style={styles.title}>{kind === "RECEIPT" ? "Receipt" : "Invoice"}</Text>
-        <Text style={styles.meta}>{number}</Text>
+        {kind === "RECEIPT" && perfumeNames && perfumeNames.length > 0 ? (
+          perfumeNames.map((name, index) => (
+            <Text key={`${name}-${index}`} style={styles.meta}>
+              {name}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.meta}>{number}</Text>
+        )}
+        {kind === "RECEIPT" ? <Text style={styles.meta}>{number}</Text> : null}
         <Text style={styles.meta}>{issuedAt}</Text>
         <View style={styles.rule} />
         <Text style={styles.meta}>Bill to</Text>
@@ -75,8 +86,8 @@ export function InvoiceDocument({
         <Text style={styles.meta}>{customerEmail}</Text>
         {deliveryAddress ? <Text style={styles.meta}>{`Delivery address: ${deliveryAddress}`}</Text> : null}
         <View style={styles.rule} />
-        {items.map((item) => (
-          <View key={item.label} style={styles.row}>
+        {items.map((item, index) => (
+          <View key={`${item.label}-${index}`} style={styles.row}>
             <Text style={styles.item}>{item.label}</Text>
             <Text style={styles.price}>{item.amount}</Text>
           </View>

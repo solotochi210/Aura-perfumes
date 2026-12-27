@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { formatNaira } from "@/lib/money";
+import { perfumeReceiptName, perfumeReceiptSummary } from "@/lib/receipt";
 import { getSiteUrl } from "@/lib/utils";
 import type { PaymentMethod } from "@/lib/constants";
 
@@ -28,7 +29,7 @@ function itemRows(order: MailOrder) {
   return order.items
     .map(
       (item) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #2c2822;">${escapeHtml(item.name)}${item.sizeMl > 0 ? ` · ${item.sizeMl}ml` : ""} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #2c2822;text-align:right;">${escapeHtml(formatNaira(item.unitPrice * item.quantity))}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #2c2822;">${escapeHtml(perfumeReceiptName(item))} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #2c2822;text-align:right;">${escapeHtml(formatNaira(item.unitPrice * item.quantity))}</td></tr>`,
     )
     .join("");
 }
@@ -95,11 +96,12 @@ export async function sendTransferNoticeReceived(order: MailOrder) {
 
 export async function sendPaidReceipt(order: MailOrder, receiptNumber?: string) {
   const url = `${getSiteUrl()}/order/${order.id}`;
+  const perfumes = perfumeReceiptSummary(order.items);
   const html = shell(
     "Your receipt",
-    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. Payment for <strong>${escapeHtml(order.publicRef)}</strong> is confirmed${receiptNumber ? `. Receipt <strong>${escapeHtml(receiptNumber)}</strong>` : ""}. Your order is now accepted.</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View your order</a></p>`,
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. Payment for <strong>${escapeHtml(perfumes)}</strong> is confirmed${receiptNumber ? `. Receipt <strong>${escapeHtml(receiptNumber)}</strong>` : ""}. Your order is now accepted.</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View your order</a></p>`,
   );
-  await send(order.customerEmail, `Receipt ${order.publicRef} · Aurane`, html);
+  await send(order.customerEmail, `Receipt ${perfumes} · Aurane`, html);
 }
 
 export async function notifyAdminOfOrder(order: MailOrder, note: string) {

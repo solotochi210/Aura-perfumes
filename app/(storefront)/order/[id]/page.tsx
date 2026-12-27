@@ -7,6 +7,7 @@ import { OrderPaidCleanup } from "@/components/storefront/order-paid-cleanup";
 import { OrderStatusRefresh } from "@/components/storefront/order-status-refresh";
 import { CUSTOMER_ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
 import { formatDateTime, formatNaira } from "@/lib/money";
+import { perfumeReceiptName, perfumeReceiptNames } from "@/lib/receipt";
 import { failPaystackByReference, getPublicOrder, markPaidByReference } from "@/lib/orders";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import { getPublicSettings } from "@/lib/settings";
@@ -73,9 +74,13 @@ export default async function OrderPage({
     }
   }
 
+  const confirmed = order.status === "PAID" || order.status === "FULFILLED";
+  const perfumeNames = perfumeReceiptNames(order.items);
   const support = whatsappHref(
     settings.whatsappNumber,
-    `Hello ${settings.businessName}, I need help with order ${order.publicRef}.`,
+    confirmed
+      ? `Hello ${settings.businessName}, I need help with my receipt for ${perfumeNames.join(", ")}.`
+      : `Hello ${settings.businessName}, I need help with order ${order.publicRef}.`,
   );
   const nextStep =
     order.status === "PENDING" && order.paymentMethod === "TRANSFER"
@@ -95,9 +100,18 @@ export default async function OrderPage({
       <OrderStatusRefresh active={order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION"} />
       {order.status === "PAID" || order.status === "FULFILLED" ? <OrderPaidCleanup /> : null}
       <p className="text-xs uppercase tracking-[0.28em] text-brass">
-        {order.status === "PAID" || order.status === "FULFILLED" ? "Order" : "Payment"} {order.publicRef}
+        {confirmed ? "Receipt" : `Payment ${order.publicRef}`}
       </p>
       <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customerName}.</h1>
+      {confirmed ? (
+        <ul className="mt-6 space-y-2">
+          {perfumeNames.map((name, index) => (
+            <li key={`${name}-${index}`} className="font-serif text-3xl">
+              {name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="mt-6 flex flex-wrap gap-2">
         <Badge tone={tone[order.status]}>{CUSTOMER_ORDER_STATUS_LABELS[order.status]}</Badge>
         <Badge>{PAYMENT_LABELS[order.paymentMethod]}</Badge>
@@ -113,8 +127,7 @@ export default async function OrderPage({
         {order.items.map((item, index) => (
           <li key={`${item.name}-${index}`} className="flex justify-between gap-4">
             <span>
-              {item.name}
-              {item.sizeMl > 0 ? ` · ${item.sizeMl}ml` : ""} × {item.quantity}
+              {perfumeReceiptName(item)} × {item.quantity}
             </span>
             <span>{formatNaira(item.unitPrice * item.quantity)}</span>
           </li>

@@ -7,10 +7,6 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const whatsapp = whatsappHref(CONTACT.phone, `Hello ${settings.businessName}, I have a question.`);
   const phone = telHref(CONTACT.phone);
   const year = new Date().getFullYear();
-  const transferReady =
-    Boolean(settings.bankName.trim()) &&
-    Boolean(settings.accountName.trim()) &&
-    Boolean(settings.accountNumber.trim());
 
   return (
     <footer className="border-t border-line bg-cream-deep text-ink">
@@ -117,13 +113,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
         </div>
       </div>
       <div className="border-t border-line px-5 py-5 text-center text-xs leading-6 text-muted">
-        <p>
-          {transferReady
-            ? "Pay with Paystack, or by bank transfer after you place a pending payment."
-            : "Pay with Paystack."}{" "}
-          Card details are processed by Paystack. We do not store card numbers.
-        </p>
-        <p className="mt-2 uppercase tracking-[0.16em]">
+        <p className="uppercase tracking-[0.16em]">
           © {year} {settings.businessName}
         </p>
       </div>

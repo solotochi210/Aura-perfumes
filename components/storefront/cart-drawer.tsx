@@ -3,14 +3,23 @@
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { formatNaira } from "@/lib/money";
-import { cartSubtotal, useCart } from "@/store/cart";
+import { cartSubtotal, useCart, useCartHydrated } from "@/store/cart";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { ProductMedia } from "@/components/storefront/product-media";
 
 export function CartLines() {
+  const hydrated = useCartHydrated();
   const items = useCart((state) => state.items);
   const setQuantity = useCart((state) => state.setQuantity);
   const removeItem = useCart((state) => state.removeItem);
+
+  if (!hydrated) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-sm text-muted">Loading your cart.</p>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -88,8 +97,9 @@ export function CartLines() {
 }
 
 export function CartCheckoutBar() {
+  const hydrated = useCartHydrated();
   const items = useCart((state) => state.items);
-  if (items.length === 0) return null;
+  if (!hydrated || items.length === 0) return null;
   return (
     <Link href="/checkout" className="mt-6 inline-flex h-12 w-full items-center justify-center bg-ink text-sm text-cream">
       Checkout
@@ -98,10 +108,12 @@ export function CartCheckoutBar() {
 }
 
 export function CartDrawer() {
+  const hydrated = useCartHydrated();
   const isOpen = useCart((state) => state.isOpen);
   const open = useCart((state) => state.open);
   const close = useCart((state) => state.close);
   const items = useCart((state) => state.items);
+  const visibleItems = hydrated ? items : [];
 
   return (
     <Sheet open={isOpen} onOpenChange={(next) => (next ? open() : close())}>
@@ -115,7 +127,7 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-6">
           <CartLines />
         </div>
-        {items.length > 0 ? (
+        {visibleItems.length > 0 ? (
           <div className="grid gap-2 border-t border-line p-6">
             <Link
               href="/checkout"

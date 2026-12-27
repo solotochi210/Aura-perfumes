@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -61,6 +62,19 @@ export const useCart = create<CartState>()(
     },
   ),
 );
+
+const subscribeToCartHydration = (onStoreChange: () => void) =>
+  useCart.persist.onFinishHydration(onStoreChange);
+const getCartHydrationSnapshot = () => useCart.persist.hasHydrated();
+const getCartServerSnapshot = () => false;
+
+export function useCartHydrated() {
+  return useSyncExternalStore(
+    subscribeToCartHydration,
+    getCartHydrationSnapshot,
+    getCartServerSnapshot,
+  );
+}
 
 export function cartCount(items: CartItem[]) {
   return items.reduce((sum, item) => sum + item.quantity, 0);

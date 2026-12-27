@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
 import { formatNaira } from "@/lib/money";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
-import { useCart } from "@/store/cart";
+import { useCart, useCartHydrated } from "@/store/cart";
 import type { PublicSettings } from "@/lib/settings";
 import { placeTransferOrder, quoteCheckout } from "@/app/(storefront)/checkout/actions";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,7 @@ export function CheckoutForm({
   paystackEnabled: boolean;
 }) {
   const items = useCart((state) => state.items);
+  const hydrated = useCartHydrated();
   const clear = useCart((state) => state.clear);
   const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -106,7 +107,7 @@ export function CheckoutForm({
   }, [bankTransferEnabled, form, paystackEnabled]);
 
   useEffect(() => {
-    if (items.length === 0 || !deliveryState) {
+    if (!hydrated || items.length === 0 || !deliveryState) {
       return;
     }
     let active = true;
@@ -136,10 +137,19 @@ export function CheckoutForm({
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [deliveryState, items.length, quoteInput, quoteRequestKey]);
+  }, [deliveryState, hydrated, items.length, quoteInput, quoteRequestKey]);
 
   const methodAvailable =
     (method === "PAYSTACK" && paystackEnabled) || (method === "TRANSFER" && bankTransferEnabled);
+
+  if (!hydrated) {
+    return (
+      <div className="py-20">
+        <h1 className="font-serif text-5xl">Checkout</h1>
+        <p className="mt-3 text-sm text-muted">Loading your cart.</p>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

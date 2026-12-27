@@ -26,6 +26,7 @@ export function formatDate(date: Date) {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Africa/Lagos",
   }).format(date);
 }
 
@@ -36,5 +37,6 @@ export function formatDateTime(date: Date) {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Africa/Lagos",
   }).format(date);
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
-import { cartCount, useCart } from "@/store/cart";
+import { cartCount, useCart, useCartHydrated } from "@/store/cart";
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const logoSrc =
@@ -18,11 +18,6 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-const subscribeToCartHydration = (onStoreChange: () => void) =>
-  useCart.persist.onFinishHydration(onStoreChange);
-const getCartHydrationSnapshot = () => useCart.persist.hasHydrated();
-const getCartServerSnapshot = () => false;
-
 export function SiteHeader({
   businessName,
 }: {
@@ -32,11 +27,7 @@ export function SiteHeader({
   const open = useCart((state) => state.open);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const hydrated = useSyncExternalStore(
-    subscribeToCartHydration,
-    getCartHydrationSnapshot,
-    getCartServerSnapshot,
-  );
+  const hydrated = useCartHydrated();
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
