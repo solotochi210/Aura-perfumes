@@ -16,6 +16,9 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  wishlist: string[];
+  toggleWishlist: (productId: string) => boolean;
+  removeFromWishlist: (productId: string) => void;
   isOpen: boolean;
   open: () => void;
   close: () => void;
@@ -29,6 +32,18 @@ export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      wishlist: [],
+      toggleWishlist: (productId) => {
+        const current = get().wishlist ?? [];
+        if (current.includes(productId)) {
+          set({ wishlist: current.filter((id) => id !== productId) });
+          return false;
+        }
+        set({ wishlist: [productId, ...current].slice(0, 60) });
+        return true;
+      },
+      removeFromWishlist: (productId) =>
+        set({ wishlist: (get().wishlist ?? []).filter((id) => id !== productId) }),
       isOpen: false,
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
@@ -58,7 +73,7 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "ojoma-cart",
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({ items: state.items, wishlist: state.wishlist }),
     },
   ),
 );

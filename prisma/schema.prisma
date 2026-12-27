@@ -54,25 +54,35 @@ enum DocumentKind {
   RECEIPT
 }
 
+enum Gender {
+  MEN
+  WOMEN
+  UNISEX
+}
+
 model Product {
-  id          String           @id @default(cuid())
-  name        String
-  description String
-  price       Int
-  costPrice   Int
-  stockStatus StockStatus      @default(IN_STOCK)
-  images      String[]
-  category    String
-  slug        String           @unique
-  sizeMl      Int
-  color       String           @default("")
-  texture     String           @default("")
-  stockQty    Int              @default(10)
-  featured    Boolean          @default(false)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  orderItems  OrderItem[]
-  history     ProductHistory[]
+  id             String           @id @default(cuid())
+  name           String
+  description    String
+  price          Int
+  compareAtPrice Int?
+  costPrice      Int
+  gender         Gender?
+  scentFamily    String           @default("")
+  stockStatus    StockStatus      @default(IN_STOCK)
+  images         String[]
+  category       String
+  slug           String           @unique
+  sizeMl         Int
+  color          String           @default("")
+  texture        String           @default("")
+  stockQty       Int              @default(10)
+  featured       Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  orderItems     OrderItem[]
+  history        ProductHistory[]
+  heroSlide      HeroSlide?
 
   @@index([slug])
   @@index([stockStatus])
@@ -82,6 +92,37 @@ model Product {
   @@index([category, price])
   @@index([price])
   @@index([featured, stockStatus])
+  @@index([gender])
+  @@index([scentFamily])
+}
+
+model HeroSlide {
+  id        String   @id @default(cuid())
+  productId String   @unique
+  position  Int      @unique
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model GalleryPhoto {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  position  Int
+  createdAt DateTime @default(now())
+
+  @@index([position])
+}
+
+model NewsletterSubscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  unsubscribeToken String    @unique
+  consentedAt      DateTime  @default(now())
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([unsubscribedAt, createdAt])
 }
 
 model ProductHistory {

@@ -58,7 +58,7 @@
 .announcement-track {
   display: flex;
   width: max-content;
-  animation: announcement-marquee 36s linear infinite;
+  animation: announcement-marquee 70s linear infinite;
 }
 
 .announcement-group {
@@ -102,6 +102,25 @@
   }
 }
 
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 18%;
+    }
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -125,11 +144,13 @@
 
   .announcement-group {
     width: 100%;
+    min-width: 0;
     flex-wrap: wrap;
     justify-content: center;
   }
 
-  .announcement-group[data-duplicate="true"] {
+  .announcement-group[data-duplicate="true"],
+  .announcement-item:not(:first-child) {
     display: none;
   }
 

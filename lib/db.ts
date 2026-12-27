@@ -6,6 +6,18 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 const DATABASE_READ_TIMEOUT_MS = 6_000;
+const BUILD_READ_TIMEOUT_MS = 30_000;
+
+const inFlight = new Map<string, Promise<unknown>>();
+
+/** Shares one pending read between concurrent callers, such as pages rendered together during a build. */
+export function shareInFlight<T>(key: string, query: () => Promise<T>): Promise<T> {
+  const pending = inFlight.get(key) as Promise<T> | undefined;
+  if (pending) return pending;
+  const next = query().finally(() => inFlight.delete(key));
+  inFlight.set(key, next);
+  return next;
+}
 
 function databaseUrl() {
   const raw = process.env.DATABASE_URL;
@@ -72,7 +84,7 @@ export async function withDatabase<T>(fallback: T, query: () => Promise<T>): Pro
       new Promise<T>((_, reject) => {
         timer = setTimeout(() => {
           reject(Object.assign(new Error("Database query timed out"), { code: "P1001" }));
-        }, DATABASE_READ_TIMEOUT_MS);
+        }, process.env.NEXT_PHASE === "phase-production-build" ? BUILD_READ_TIMEOUT_MS : DATABASE_READ_TIMEOUT_MS);
       }),
     ]);
   } catch (error) {

@@ -16,7 +16,8 @@ import { whatsappHref } from "@/lib/whatsapp";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Order",
+  title: "Your order",
+  description: "View the payment and status details for your Aurane order.",
   robots: { index: false, follow: false },
 };
 

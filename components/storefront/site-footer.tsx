@@ -9,8 +9,8 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line bg-cream-deep text-ink">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <footer className="border-t border-line bg-cream-deep pb-14 text-ink sm:pb-6">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
           <p className="font-serif text-4xl">{settings.businessName}</p>
           <p className="mt-4 max-w-xs text-sm leading-6 text-ink-soft">{settings.tagline}</p>
@@ -24,8 +24,18 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
               </Link>
             </li>
             <li>
+              <Link href="/new-arrivals" className="inline-flex min-h-11 items-center hover:text-brass">
+                New Arrivals
+              </Link>
+            </li>
+            <li>
               <Link href="/brands" className="inline-flex min-h-11 items-center hover:text-brass">
                 Brands
+              </Link>
+            </li>
+            <li>
+              <Link href="/wishlist" className="inline-flex min-h-11 items-center hover:text-brass">
+                Wishlist
               </Link>
             </li>
             <li>
@@ -41,6 +51,16 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
             <li>
               <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-brass">
                 Contact
+              </Link>
+            </li>
+            <li>
+              <Link href="/track-order" className="inline-flex min-h-11 items-center hover:text-brass">
+                Track order
+              </Link>
+            </li>
+            <li>
+              <Link href="/locations" className="inline-flex min-h-11 items-center hover:text-brass">
+                Locations
               </Link>
             </li>
             <li>

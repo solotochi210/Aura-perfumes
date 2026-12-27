@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyArticle } from "@/components/storefront/policy-article";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of sale",
   description: "Terms for ordering, pricing in naira, payment verification, and consumer rights in Nigeria.",
-  alternates: { canonical: `${getSiteUrl()}/terms` },
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

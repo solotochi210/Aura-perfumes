@@ -21,18 +21,30 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Perfume" };
-  const description = product.description.slice(0, 160);
+  const summary = product.description.replace(/\s+/g, " ").trim();
+  const lead =
+    summary.length < 60
+      ? `Shop ${product.name} by ${product.category} at Aurane. Original fragrance delivered across Nigeria.`
+      : summary.toLowerCase().includes(product.name.toLowerCase())
+        ? summary
+        : `${product.name} by ${product.category}. ${summary}`;
+  const description = lead.length > 160 ? `${lead.slice(0, 157).trimEnd()}...` : lead;
   return {
     title: product.name,
     description,
     alternates: { canonical: `${getSiteUrl()}/product/${product.slug}` },
     openGraph: {
+      type: "website",
+      siteName: "Aurane",
+      locale: "en_NG",
+      url: `${getSiteUrl()}/product/${product.slug}`,
       title: product.name,
       description,
       images: product.images[0]
         ? [{ url: product.images[0], alt: `${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}` }]
         : undefined,
     },
+    twitter: { card: "summary_large_image", title: product.name, description },
   };
 }
 
@@ -54,12 +66,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         image: product.images,
         sku: product.id,
         brand: { "@type": "Brand", name: product.category },
+        ...(product.scentFamily ? { category: product.scentFamily } : {}),
         offers: {
           "@type": "Offer",
           url: `${getSiteUrl()}/product/${product.slug}`,
           priceCurrency: "NGN",
           price: (product.price / 100).toFixed(2),
           availability,
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@type": "Organization", name: "Aurane" },
         },
       },
       {
@@ -85,7 +100,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
-    <article className="mx-auto max-w-6xl px-5 py-12 md:py-16">
+    <article className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -120,6 +135,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           name: product.name,
           description: product.description,
           price: product.price,
+          compareAtPrice: product.compareAtPrice ?? null,
+          gender: product.gender ?? null,
+          scentFamily: product.scentFamily ?? "",
           sizeMl: product.sizeMl,
           category: product.category,
           images: product.images,
@@ -130,12 +148,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {related.length > 0 ? (
         <section className="mt-20">
           <h2 className="font-serif text-4xl">Related products</h2>
-          <div className="mt-8 grid grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 items-stretch gap-x-3 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard
                 key={item.id}
                 product={item}
-                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+                sizes="(min-width: 1024px) 22vw, 48vw"
               />
             ))}
           </div>

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, Inbox, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
+import { GalleryHorizontal, History, Inbox, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
 import { signOutAction } from "@/app/admin/login/actions";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Perfumes", icon: Package },
+  { href: "/admin/storefront", label: "Storefront", icon: GalleryHorizontal },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },

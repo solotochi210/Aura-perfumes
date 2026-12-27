@@ -10,7 +10,10 @@ export const productFormSchema = z.object({
     .min(10, "Add a fuller description.")
     .max(5000),
   priceNaira: money,
+  salePriceNaira: z.number().nonnegative("Sale price cannot be negative.").max(2_000_000).optional(),
   costPriceNaira: z.number().nonnegative("Cost cannot be negative.").max(2_000_000),
+  gender: z.enum(["", "MEN", "WOMEN", "UNISEX"]).optional(),
+  scentFamily: z.string().trim().max(40).optional(),
   stockStatus: z.enum(["IN_STOCK", "SOLD", "OUT_OF_STOCK"]),
   stockQty: z.number().int().nonnegative("Stock cannot be negative.").max(100000),
   color: z.string().trim().max(40).optional(),

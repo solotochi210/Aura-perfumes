@@ -7,6 +7,7 @@ import { writeAdminAudit } from "@/lib/admin-audit";
 import { db, dbTransaction } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { nairaToKobo } from "@/lib/money";
+import { resolveStoredPrices } from "@/lib/pricing";
 import { requireAdmin } from "@/lib/require-admin";
 import { slugify } from "@/lib/slug";
 import {
@@ -17,7 +18,7 @@ import {
 
 function refreshCatalogue(slug?: string) {
   revalidateCatalog();
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/shop");
   revalidatePath("/admin/products");
   if (slug) revalidatePath(`/product/${slug}`);
@@ -39,7 +40,9 @@ export async function createProduct(input: unknown): Promise<ActionResult> {
         data: {
           name: data.name,
           description: data.description,
-          price: nairaToKobo(data.priceNaira),
+          ...resolveStoredPrices(data.priceNaira, data.salePriceNaira),
+          gender: data.gender || null,
+          scentFamily: data.scentFamily ?? "",
           costPrice: nairaToKobo(data.costPriceNaira),
           stockStatus: data.stockStatus,
           stockQty: data.stockQty,
@@ -84,7 +87,9 @@ export async function updateProduct(input: unknown): Promise<ActionResult> {
         data: {
           name: data.name,
           description: data.description,
-          price: nairaToKobo(data.priceNaira),
+          ...resolveStoredPrices(data.priceNaira, data.salePriceNaira),
+          gender: data.gender || null,
+          scentFamily: data.scentFamily ?? "",
           costPrice: nairaToKobo(data.costPriceNaira),
           stockStatus: data.stockStatus,
           stockQty: data.stockQty,
@@ -151,7 +156,14 @@ export async function updateProductInline(input: unknown): Promise<ActionResult>
       await tx.product.update({
         where: { id: data.id },
         data: {
-          ...(data.priceNaira !== undefined ? { price: nairaToKobo(data.priceNaira) } : {}),
+          ...(data.priceNaira !== undefined
+            ? {
+                price: nairaToKobo(data.priceNaira),
+                ...(current.compareAtPrice !== null && current.compareAtPrice <= nairaToKobo(data.priceNaira)
+                  ? { compareAtPrice: null }
+                  : {}),
+              }
+            : {}),
           ...(data.costPriceNaira !== undefined
             ? { costPrice: nairaToKobo(data.costPriceNaira) }
             : {}),

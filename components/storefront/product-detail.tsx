@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { formatNaira } from "@/lib/money";
-import { STOCK_LABELS, type StockStatus } from "@/lib/constants";
+import { GENDER_LABELS, STOCK_LABELS, type Gender, type StockStatus } from "@/lib/constants";
 import { useCart } from "@/store/cart";
 import { ProductMedia } from "@/components/storefront/product-media";
+import { ProductPrice } from "@/components/storefront/product-price";
+import { WishlistButton } from "@/components/storefront/wishlist-button";
 
 export function ProductDetail({ product }: {
   product: {
@@ -15,6 +16,9 @@ export function ProductDetail({ product }: {
     name: string;
     description: string;
     price: number;
+    compareAtPrice: number | null;
+    gender: Gender | null;
+    scentFamily: string;
     sizeMl: number;
     category: string;
     images: string[];
@@ -53,6 +57,7 @@ export function ProductDetail({ product }: {
             alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 1024px) 45vw, 100vw"
             preload
+            fit="contain"
           />
         </div>
         {product.images.length > 1 ? (
@@ -74,11 +79,27 @@ export function ProductDetail({ product }: {
       <div className="lg:pt-6">
         <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">{product.category}</p>
         <h1 className="mt-3 font-serif text-5xl md:text-6xl">{product.name}</h1>
-        <p className="mt-4 text-lg">{formatNaira(product.price)}</p>
+        <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} className="mt-4 text-xl" />
         <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
           {product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}
           {product.stockStatus === "IN_STOCK" ? `${product.stockQty} in stock` : STOCK_LABELS[product.stockStatus]}
         </p>
+        {product.gender || product.scentFamily ? (
+          <dl className="mt-5 flex flex-wrap gap-2 text-xs uppercase tracking-[0.14em]">
+            {product.gender ? (
+              <div className="border border-line px-3 py-2">
+                <dt className="sr-only">Gender</dt>
+                <dd>{GENDER_LABELS[product.gender]}</dd>
+              </div>
+            ) : null}
+            {product.scentFamily ? (
+              <div className="border border-line px-3 py-2">
+                <dt className="sr-only">Scent family</dt>
+                <dd>{product.scentFamily}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
         <p className="mt-8 max-w-xl text-base leading-8 text-ink-soft">{product.description}</p>
         <div className="mt-10 grid gap-3">
           <button
@@ -103,6 +124,7 @@ export function ProductDetail({ product }: {
           >
             Buy now
           </button>
+          <WishlistButton productId={product.id} name={product.name} variant="full" />
         </div>
       </div>
     </div>

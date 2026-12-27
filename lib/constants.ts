@@ -7,6 +7,30 @@ export const CATEGORIES = [
   "Amber",
 ] as const;
 
+export const GENDERS = ["MEN", "WOMEN", "UNISEX"] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export const GENDER_LABELS: Record<Gender, string> = {
+  MEN: "Men",
+  WOMEN: "Women",
+  UNISEX: "Unisex",
+};
+
+export const SCENT_FAMILY_SUGGESTIONS = [
+  "Floral",
+  "Woody",
+  "Oud",
+  "Amber",
+  "Fresh",
+  "Citrus",
+  "Fruity",
+  "Gourmand",
+  "Spicy",
+  "Leather",
+  "Musk",
+  "Aquatic",
+] as const;
+
 export const STOCK_STATUSES = ["IN_STOCK", "SOLD", "OUT_OF_STOCK"] as const;
 export type StockStatus = (typeof STOCK_STATUSES)[number];
 

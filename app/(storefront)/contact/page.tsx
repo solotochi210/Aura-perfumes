@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/storefront/enquiry-form";
 import { CONTACT } from "@/lib/contact";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 import { telHref, whatsappHref } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description: "Contact us by email, phone, WhatsApp, Instagram, or TikTok. Find us in Lagos and Benin City.",
-  alternates: { canonical: `${getSiteUrl()}/contact` },
-};
+  path: "/contact",
+});
 
 const cardClass = "flex min-h-40 gap-4 border border-line bg-paper p-6 transition hover:border-brass";
 

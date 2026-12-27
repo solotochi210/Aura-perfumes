@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { STOCK_LABELS, STOCK_STATUSES, type StockStatus } from "@/lib/constants";
+import { GENDER_LABELS, STOCK_LABELS, STOCK_STATUSES, type StockStatus } from "@/lib/constants";
+import { saleInfo } from "@/lib/pricing";
 import { formatNaira, koboToNaira } from "@/lib/money";
 import { deleteProduct, updateProductInline } from "@/app/admin/(panel)/products/actions";
 import { Badge } from "@/components/ui/badge";
@@ -100,6 +101,8 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                         {product.sizeMl > 0 ? ` · ${product.sizeMl}ml` : ""}
                         {product.color ? ` · ${product.color}` : ""}
                         {product.texture ? ` · ${product.texture}` : ""}
+                        {product.gender ? ` · ${GENDER_LABELS[product.gender]}` : ""}
+                        {product.scentFamily ? ` · ${product.scentFamily}` : ""}
                       </p>
                       {product.history?.length ? (
                         <p className="mt-1 text-[11px] text-muted">{product.history[0]}</p>
@@ -121,6 +124,9 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                     }}
                   />
                   <p className="mt-1 text-[11px] text-muted">{formatNaira(product.price)}</p>
+                  {saleInfo(product.price, product.compareAtPrice) ? (
+                    <p className="text-[11px] text-brass">Sale · was {formatNaira(product.compareAtPrice ?? 0)}</p>
+                  ) : null}
                 </TableCell>
                 <TableCell>
                   <input

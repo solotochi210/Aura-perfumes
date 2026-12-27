@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyArticle } from "@/components/storefront/policy-article";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Delivery policy",
   description: "When orders are processed, estimated delivery times in Nigeria, and how fees and delays are handled.",
-  alternates: { canonical: `${getSiteUrl()}/delivery` },
-};
+  path: "/delivery",
+});
 
 export default function DeliveryPage() {
   return (

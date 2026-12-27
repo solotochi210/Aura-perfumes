@@ -2,7 +2,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { CATALOG_TAG } from "@/lib/cache-tags";
-import { db, withDatabase } from "@/lib/db";
+import { GENDERS, type Gender } from "@/lib/constants";
+import { db, shareInFlight, withDatabase } from "@/lib/db";
 import type { ShopQuery } from "@/lib/validations/order";
 
 export const publicProductSelect = {
@@ -10,6 +11,9 @@ export const publicProductSelect = {
   name: true,
   description: true,
   price: true,
+  compareAtPrice: true,
+  gender: true,
+  scentFamily: true,
   stockStatus: true,
   images: true,
   category: true,
@@ -30,17 +34,41 @@ void _assertNoCost;
 
 const retiredSampleNames = ["Irora", "Amber Veil", "Cedar Psalm", "Citrus Hour", "Noir Petal", "Salt Silk"];
 const catalogCache = { tags: [CATALOG_TAG], revalidate: 300 };
+const listed = { name: { notIn: retiredSampleNames } } satisfies Prisma.ProductWhereInput;
 
-async function loadNewArrivals() {
+async function loadNewArrivals(take: number) {
   return db.product.findMany({
-    where: { stockStatus: "IN_STOCK", name: { notIn: retiredSampleNames } },
+    where: { stockStatus: "IN_STOCK", ...listed },
     select: publicProductSelect,
     orderBy: { createdAt: "desc" },
-    take: 8,
+    take,
   });
 }
 
+let buildCatalog: Promise<PublicProduct[]> | undefined;
+
+/** During a production build every product page is rendered at once, so read the catalogue in one query. */
+function loadBuildCatalog() {
+  buildCatalog ??= db.product
+    .findMany({
+      select: publicProductSelect,
+      orderBy: [{ stockStatus: "asc" }, { name: "asc" }],
+    })
+    .catch((error: unknown) => {
+      buildCatalog = undefined;
+      throw error;
+    });
+  return buildCatalog;
+}
+
+function isProductionBuild() {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
 async function loadProductBySlug(slug: string) {
+  if (isProductionBuild()) {
+    return (await loadBuildCatalog()).find((product) => product.slug === slug) ?? null;
+  }
   return db.product.findUnique({
     where: { slug },
     select: publicProductSelect,
@@ -49,7 +77,7 @@ async function loadProductBySlug(slug: string) {
 
 async function loadProductSlugs() {
   return db.product.findMany({
-    where: { name: { notIn: retiredSampleNames } },
+    where: listed,
     select: { slug: true, createdAt: true },
     orderBy: { createdAt: "desc" },
   });
@@ -61,17 +89,21 @@ function shopWhere(query: ShopQuery): Prisma.ProductWhereInput {
   if (query.max !== undefined) price.lte = Math.round(query.max * 100);
 
   return {
-    name: { notIn: retiredSampleNames },
+    ...listed,
     ...(query.q
       ? {
           OR: [
             { name: { contains: query.q, mode: "insensitive" } },
             { description: { contains: query.q, mode: "insensitive" } },
             { category: { contains: query.q, mode: "insensitive" } },
+            { scentFamily: { contains: query.q, mode: "insensitive" } },
           ],
         }
       : {}),
     ...(query.category ? { category: query.category } : {}),
+    ...(query.gender ? { gender: query.gender } : {}),
+    ...(query.scent ? { scentFamily: { equals: query.scent, mode: "insensitive" } } : {}),
+    ...(query.sale ? { compareAtPrice: { gt: db.product.fields.price }, AND: [{ price: { gt: 0 } }] } : {}),
     ...(query.size ? { sizeMl: query.size } : {}),
     ...(query.min !== undefined || query.max !== undefined ? { price } : {}),
   };
@@ -115,15 +147,48 @@ async function loadSearchProducts(query: ShopQuery) {
   return { items, totalCount, page, pageCount };
 }
 
-export async function listNewArrivals() {
+export async function listNewArrivals(take = 8) {
   return withDatabase([], () =>
-    unstable_cache(loadNewArrivals, ["new-arrivals"], catalogCache)(),
+    unstable_cache(() => loadNewArrivals(take), ["new-arrivals-v2", String(take)], catalogCache)(),
+  );
+}
+
+async function loadBestsellers(take: number) {
+  const ranked = await db.orderItem.groupBy({
+    by: ["productId"],
+    where: {
+      order: { status: { in: ["PAID", "FULFILLED"] }, refundRequired: false },
+      product: listed,
+    },
+    _sum: { quantity: true },
+    orderBy: [{ _sum: { quantity: "desc" } }, { productId: "asc" }],
+    take,
+  });
+  if (ranked.length === 0) return [];
+  const products = await db.product.findMany({
+    where: { id: { in: ranked.map((row) => row.productId) } },
+    select: publicProductSelect,
+  });
+  const byId = new Map(products.map((product) => [product.id, product]));
+  return ranked.flatMap((row) => {
+    const product = byId.get(row.productId);
+    return product ? [product] : [];
+  });
+}
+
+export async function listBestsellers(take = 8) {
+  return withDatabase([], () =>
+    unstable_cache(
+      () => shareInFlight(`bestsellers:${take}`, () => loadBestsellers(take)),
+      ["bestsellers-v2", String(take)],
+      catalogCache,
+    )(),
   );
 }
 
 async function loadCategories() {
   return db.product.findMany({
-    where: { name: { notIn: retiredSampleNames } },
+    where: listed,
     distinct: ["category"],
     select: { category: true },
     orderBy: { category: "asc" },
@@ -139,7 +204,7 @@ export async function listCategories() {
 
 async function loadSizes() {
   return db.product.findMany({
-    where: { name: { notIn: retiredSampleNames }, sizeMl: { gt: 0 } },
+    where: { ...listed, sizeMl: { gt: 0 } },
     distinct: ["sizeMl"],
     select: { sizeMl: true },
     orderBy: { sizeMl: "asc" },
@@ -153,12 +218,135 @@ export async function listSizes() {
   return rows.map((row) => row.sizeMl);
 }
 
+export type CollectionFacet = {
+  value: string;
+  count: number;
+  image: string | null;
+};
+
+export type CatalogFacets = {
+  genders: (CollectionFacet & { value: Gender })[];
+  scents: CollectionFacet[];
+  brands: CollectionFacet[];
+  sale: CollectionFacet | null;
+};
+
+async function loadFacets(): Promise<CatalogFacets> {
+  const rows = await db.product.findMany({
+    where: listed,
+    select: {
+      category: true,
+      gender: true,
+      scentFamily: true,
+      images: true,
+      price: true,
+      compareAtPrice: true,
+      stockStatus: true,
+    },
+    orderBy: [{ stockStatus: "asc" }, { featured: "desc" }, { createdAt: "desc" }],
+  });
+
+  const genders = new Map<Gender, CollectionFacet & { value: Gender }>();
+  const scents = new Map<string, CollectionFacet>();
+  const brands = new Map<string, CollectionFacet>();
+  let sale: CollectionFacet | null = null;
+
+  const bump = (map: Map<string, CollectionFacet>, key: string, value: string, image: string | null) => {
+    const current = map.get(key);
+    if (current) {
+      current.count += 1;
+      current.image ??= image;
+    } else {
+      map.set(key, { value, count: 1, image });
+    }
+  };
+
+  for (const row of rows) {
+    const image = row.images[0] ?? null;
+    if (row.category) bump(brands, row.category, row.category, image);
+    const scent = row.scentFamily.trim();
+    if (scent) bump(scents, scent.toLowerCase(), scent, image);
+    if (row.gender) {
+      const current = genders.get(row.gender);
+      if (current) {
+        current.count += 1;
+        current.image ??= image;
+      } else {
+        genders.set(row.gender, { value: row.gender, count: 1, image });
+      }
+    }
+    if (row.compareAtPrice && row.price > 0 && row.compareAtPrice > row.price) {
+      sale ??= { value: "sale", count: 0, image };
+      sale.count += 1;
+      sale.image ??= image;
+    }
+  }
+
+  return {
+    genders: GENDERS.flatMap((gender) => {
+      const facet = genders.get(gender);
+      return facet ? [facet] : [];
+    }),
+    scents: [...scents.values()].sort((a, b) => a.value.localeCompare(b.value)),
+    brands: [...brands.values()].sort((a, b) => a.value.localeCompare(b.value, "en", { sensitivity: "base" })),
+    sale,
+  };
+}
+
+export const getCatalogFacets = cache(async () =>
+  withDatabase<CatalogFacets>({ genders: [], scents: [], brands: [], sale: null }, () =>
+    unstable_cache(() => shareInFlight("catalog-facets", loadFacets), ["catalog-facets-v2"], catalogCache)(),
+  ),
+);
+
+async function loadSuggestions(term: string) {
+  return db.product.findMany({
+    where: {
+      ...listed,
+      OR: [
+        { name: { contains: term, mode: "insensitive" } },
+        { category: { contains: term, mode: "insensitive" } },
+        { scentFamily: { contains: term, mode: "insensitive" } },
+      ],
+    },
+    select: { slug: true, name: true, category: true, price: true, images: true },
+    orderBy: [{ stockStatus: "asc" }, { name: "asc" }],
+    take: 6,
+  });
+}
+
+export async function listSearchSuggestions(term: string) {
+  const normalized = term.trim().toLowerCase();
+  const rows = await withDatabase([], () => shareInFlight(`search:${normalized}`, () => loadSuggestions(normalized)));
+  return rows.map(({ images, ...row }) => ({ ...row, image: images[0] ?? null }));
+}
+
+export async function listProductsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  const rows = await withDatabase([], () =>
+    db.product.findMany({ where: { id: { in: ids } }, select: publicProductSelect }),
+  );
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [row] : [];
+  });
+}
+
 async function loadRelatedProducts(slug: string, category: string) {
+  if (isProductionBuild()) {
+    return (await loadBuildCatalog())
+      .filter(
+        (product) =>
+          product.slug !== slug && product.category === category && !retiredSampleNames.includes(product.name),
+      )
+      .slice(0, 4);
+  }
   return db.product.findMany({
     where: {
       slug: { not: slug },
       category,
-      name: { notIn: retiredSampleNames },
+      ...listed,
     },
     select: publicProductSelect,
     orderBy: [{ stockStatus: "asc" }, { name: "asc" }],
@@ -170,7 +358,7 @@ export async function listRelatedProducts(slug: string, category: string) {
   return withDatabase([], () =>
     unstable_cache(
       () => loadRelatedProducts(slug, category),
-      ["related-products", slug, category],
+      ["related-products-v2", slug, category],
       catalogCache,
     )(),
   );
@@ -180,6 +368,9 @@ export async function searchProducts(query: ShopQuery) {
   const cacheKey = JSON.stringify({
     q: query.q ?? "",
     category: query.category ?? "",
+    gender: query.gender ?? "",
+    scent: query.scent ?? "",
+    sale: query.sale ?? "",
     size: query.size ?? "",
     min: query.min ?? "",
     max: query.max ?? "",
@@ -189,13 +380,13 @@ export async function searchProducts(query: ShopQuery) {
 
   return withDatabase(
     { items: [] as PublicProduct[], totalCount: 0, page: 1, pageCount: 0 },
-    () => unstable_cache(() => loadSearchProducts(query), ["shop-search", cacheKey], catalogCache)(),
+    () => unstable_cache(() => loadSearchProducts(query), ["shop-search-v2", cacheKey], catalogCache)(),
   );
 }
 
 export const getProductBySlug = cache(async (slug: string) => {
   return withDatabase(null, () =>
-    unstable_cache(() => loadProductBySlug(slug), ["product-by-slug", slug], {
+    unstable_cache(() => loadProductBySlug(slug), ["product-by-slug-v2", slug], {
       tags: [CATALOG_TAG, `product:${slug}`],
       revalidate: 300,
     })(),

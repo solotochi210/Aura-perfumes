@@ -8,10 +8,12 @@ export function ImageDropzone({
   images,
   onChange,
   productId,
+  hint,
 }: {
   images: string[];
   onChange: (images: string[]) => void;
   productId?: string;
+  hint?: string;
 }) {
   const [uploading, setUploading] = useState(false);
   const [link, setLink] = useState("");
@@ -95,9 +97,10 @@ export function ImageDropzone({
     <div>
       <p className="text-sm">Pictures</p>
       <p className="mt-1 text-xs text-muted">
-        {productId
-          ? "Replace or delete a photo here. The shop updates as soon as it saves."
-          : "Add pictures, then save the perfume."}
+        {hint ??
+          (productId
+            ? "Replace or delete a photo here. The shop updates as soon as it saves."
+            : "Add pictures, then save the perfume.")}
       </p>
       <label
         onDragOver={(event) => event.preventDefault()}

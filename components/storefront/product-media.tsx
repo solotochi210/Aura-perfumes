@@ -6,12 +6,14 @@ export function ProductMedia({
   preload = false,
   sizes,
   zoom = false,
+  fit = "cover",
 }: {
   src: string | null;
   alt: string;
   preload?: boolean;
   sizes: string;
   zoom?: boolean;
+  fit?: "cover" | "contain";
 }) {
   if (!src) {
     return (
@@ -42,7 +44,9 @@ export function ProductMedia({
       sizes={sizes}
       quality={75}
       unoptimized={!optimize}
-      className={zoom ? "object-cover transition duration-700 ease-out group-hover:scale-[1.04]" : "object-cover"}
+      className={`${fit === "contain" ? "object-contain" : "object-cover"}${
+        zoom ? " transition duration-700 ease-out group-hover:scale-[1.04]" : ""
+      }`}
     />
   );
 }

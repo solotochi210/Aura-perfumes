@@ -13,6 +13,9 @@ export const transferReviewSchema = z.object({
 export const shopQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),
   category: z.string().trim().max(80).optional(),
+  gender: z.enum(["MEN", "WOMEN", "UNISEX"]).optional(),
+  scent: z.string().trim().max(40).optional(),
+  sale: z.literal("1").optional(),
   size: z.coerce.number().int().positive().max(500).optional(),
   min: z.coerce.number().nonnegative().max(2_000_000).optional(),
   max: z.coerce.number().nonnegative().max(2_000_000).optional(),

@@ -5,7 +5,9 @@ import { useCart } from "@/store/cart";
 
 export function PurchaseButtons({
   product,
+  className,
 }: {
+  className?: string;
   product: {
     id: string;
     slug: string;
@@ -38,9 +40,13 @@ export function PurchaseButtons({
         type="button"
         onClick={add}
         disabled={!available}
-        className="h-12 bg-ink text-sm text-cream transition hover:bg-ink-soft disabled:opacity-40"
+        aria-label={available ? `Add to cart: ${product.name}` : `Unavailable: ${product.name}`}
+        className={
+          className ??
+          "h-11 border border-brass/40 px-2 text-[11px] uppercase tracking-[0.14em] text-ink transition duration-300 hover:border-brass hover:bg-brass hover:text-cream disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink sm:h-12 sm:text-xs"
+        }
       >
-        Add to cart
+        {available ? "Add to cart" : "Unavailable"}
       </button>
     </div>
   );

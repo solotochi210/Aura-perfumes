@@ -122,6 +122,15 @@ export async function sendMarketingEmail(to: string, subject: string, message: s
   await send(to, subject, html);
 }
 
+export async function sendNewsletterWelcome(to: string, token: string) {
+  const unsubscribe = `${getSiteUrl()}/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
+  const html = shell(
+    "Welcome to Aurane",
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you for joining the Aurane newsletter. We will send you news about new arrivals and offers.</p><p style="font-family:Arial,sans-serif;font-size:13px;"><a href="${unsubscribe}" style="color:#d4bc8a;">Unsubscribe</a></p>`,
+  );
+  await send(to, "Welcome to the Aurane newsletter", html);
+}
+
 export async function sendOrderMailSafely(task: () => Promise<void>) {
   try {
     await task();

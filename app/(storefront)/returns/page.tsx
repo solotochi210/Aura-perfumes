@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyArticle } from "@/components/storefront/policy-article";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Returns and refunds",
   description: "How to report damaged or wrong items, return sealed products, and receive approved refunds.",
-  alternates: { canonical: `${getSiteUrl()}/returns` },
-};
+  path: "/returns",
+});
 
 export default function ReturnsPage() {
   return (

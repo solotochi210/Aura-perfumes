@@ -1,47 +1,85 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Headphones, MapPin, ShieldCheck, ShoppingBag } from "lucide-react";
+import { shell } from "@/components/storefront/section-heading";
 import { CONTACT } from "@/lib/contact";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata: Metadata = pageMetadata({
+  title: "About us",
   description: "Aurane sells original perfumes from Lagos and Benin City, with delivery across Nigeria.",
-  alternates: { canonical: `${getSiteUrl()}/about` },
-};
+  path: "/about",
+});
+
+const banner =
+  "https://dodptt9f4zk9h.cloudfront.net/stores/294798/media/2999f189b913447a47915d53100ff75564fa0a2d.jpeg";
 
 export default function AboutPage() {
   return (
-    <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
-      <p className="text-xs uppercase tracking-[0.28em] text-brass">The house</p>
-      <h1 className="mt-3 font-serif text-5xl sm:text-6xl">About</h1>
-      <p className="mt-6 text-base leading-8 text-ink-soft">
-        Aurane sells original perfumes. Our tagline is Giving you compliments in a bottle. We serve customers
-        from Lagos and Benin City, and we deliver across Nigeria.
-      </p>
-      <div className="mt-10 space-y-8 text-sm leading-7 text-ink-soft">
-        <section>
-          <h2 className="font-serif text-3xl text-ink">Authenticity</h2>
-          <p className="mt-3">
-            Every bottle in the shop is sold as original. Scan the barcode on your perfume to confirm it is
-            authentic.
+    <article>
+      <Image
+        src={banner}
+        alt="Aurane perfume bottles arranged for the collection"
+        width={1640}
+        height={430}
+        preload
+        quality={75}
+        sizes="100vw"
+        className="h-auto w-full"
+      />
+      <div className={`${shell} py-14 sm:py-20`}>
+        <header className="max-w-3xl">
+          <p className="text-xs uppercase tracking-[0.28em] text-brass">About Aurane</p>
+          <h1 className="mt-4 font-serif text-5xl leading-[0.98] sm:text-7xl">Giving you compliments in a bottle</h1>
+          <p className="mt-6 max-w-2xl text-base leading-8 text-ink-soft">
+            Aurane sells original perfumes. We serve customers from Lagos and Benin City, and we deliver across
+            Nigeria.
           </p>
-        </section>
-        <section>
-          <h2 className="font-serif text-3xl text-ink">How to order</h2>
-          <p className="mt-3">
-            Add perfumes to your cart, enter delivery details, then pay with Paystack or by bank transfer.
-            WhatsApp is for customer support, not for placing orders.
-          </p>
-        </section>
-        <section>
-          <h2 className="font-serif text-3xl text-ink">Where we are</h2>
-          <p className="mt-3">{CONTACT.lagos}</p>
-          <p>Benin City: {CONTACT.benin}</p>
-        </section>
+        </header>
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <section className="border border-line bg-paper p-7">
+            <ShieldCheck className="h-5 w-5 text-brass" aria-hidden />
+            <h2 className="mt-4 font-serif text-3xl">Authenticity</h2>
+            <p className="mt-3 text-sm leading-7 text-ink-soft">
+              Every bottle in the shop is sold as original. Scan the barcode on your perfume to confirm it is
+              authentic.
+            </p>
+          </section>
+          <section className="border border-line bg-paper p-7">
+            <ShoppingBag className="h-5 w-5 text-brass" aria-hidden />
+            <h2 className="mt-4 font-serif text-3xl">How to order</h2>
+            <p className="mt-3 text-sm leading-7 text-ink-soft">
+              Add perfumes to your cart, enter delivery details, then pay with Paystack or by bank transfer.
+            </p>
+          </section>
+          <section className="border border-line bg-paper p-7">
+            <Headphones className="h-5 w-5 text-brass" aria-hidden />
+            <h2 className="mt-4 font-serif text-3xl">Support</h2>
+            <p className="mt-3 text-sm leading-7 text-ink-soft">
+              WhatsApp is for customer support, not for placing orders. You can also reach us by email or phone.
+            </p>
+            <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center text-sm text-brass">
+              Contact us
+            </Link>
+          </section>
+          <section className="border border-line bg-paper p-7">
+            <MapPin className="h-5 w-5 text-brass" aria-hidden />
+            <h2 className="mt-4 font-serif text-3xl">Where we are</h2>
+            <p className="mt-3 text-sm leading-7 text-ink-soft">{CONTACT.lagos}</p>
+            <p className="text-sm leading-7 text-ink-soft">Benin City: {CONTACT.benin}</p>
+            <Link href="/locations" className="mt-3 inline-flex min-h-11 items-center text-sm text-brass">
+              Locations
+            </Link>
+          </section>
+        </div>
+        <Link
+          href="/shop"
+          className="mt-12 inline-flex h-12 items-center bg-brass px-8 text-xs font-medium uppercase tracking-[0.16em] text-cream transition hover:bg-brass-deep"
+        >
+          Shop the collection
+        </Link>
       </div>
-      <Link href="/shop" className="mt-12 inline-flex h-12 items-center bg-ink px-6 text-sm text-cream">
-        Shop
-      </Link>
     </article>
   );
 }

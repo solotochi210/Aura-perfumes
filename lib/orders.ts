@@ -339,8 +339,9 @@ function revalidateOrderSurfaces(orderId: string) {
   revalidatePath("/admin/products");
   revalidatePath("/admin/customers");
   revalidateCatalog();
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/shop");
+  revalidatePath("/bestsellers");
   revalidatePath("/(storefront)/product/[slug]", "page");
 }
 

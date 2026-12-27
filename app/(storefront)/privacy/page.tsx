@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyArticle } from "@/components/storefront/policy-article";
-import { getSiteUrl } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy policy",
   description: "How we collect, use, and protect customer information, including rights under the Nigeria Data Protection Act 2023.",
-  alternates: { canonical: `${getSiteUrl()}/privacy` },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
