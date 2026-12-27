@@ -17,7 +17,7 @@ export function TransferPaymentReport({ orderId }: { orderId: string }) {
         toast.error(result.error);
         return;
       }
-      toast.success("Your payment notice was sent for confirmation.");
+      toast.success("Your pending payment notice was sent. We will confirm after the money arrives.");
       router.refresh();
     } finally {
       setPending(false);

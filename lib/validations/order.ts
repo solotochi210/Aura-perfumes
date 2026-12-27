@@ -17,7 +17,7 @@ export const shopQuerySchema = z.object({
   min: z.coerce.number().nonnegative().max(2_000_000).optional(),
   max: z.coerce.number().nonnegative().max(2_000_000).optional(),
   page: z.coerce.number().int().min(1).max(1000).optional(),
-  sort: z.enum(["newest", "price-asc", "price-desc"]).optional(),
+  sort: z.enum(["newest", "brand", "price-asc", "price-desc"]).optional(),
 });
 
 export const manualOrderSchema = z.object({

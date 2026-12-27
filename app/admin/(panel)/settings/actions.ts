@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { requireAdmin } from "@/lib/require-admin";
 import { settingsSchema } from "@/lib/validations/settings";
+import { deliveryRatesSchema } from "@/lib/validations/delivery";
 
 export async function saveSettings(input: unknown): Promise<ActionResult> {
   const session = await requireAdmin();
@@ -33,5 +34,35 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
     return { ok: true };
   } catch (error) {
     return { ok: false, error: actionError(error, "Settings could not be saved.") };
+  }
+}
+
+export async function saveDeliveryRates(input: unknown): Promise<ActionResult> {
+  const session = await requireAdmin();
+  try {
+    const data = deliveryRatesSchema.parse(input);
+    await db.$transaction(async (tx) => {
+      for (const rate of data.rates) {
+        await tx.deliveryRate.upsert({
+          where: { state: rate.state },
+          update: { fee: rate.fee },
+          create: { state: rate.state, fee: rate.fee },
+        });
+      }
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "DELIVERY_RATES_UPDATED",
+        entity: "DeliveryRate",
+        entityId: "all",
+        details: { count: data.rates.length },
+      });
+    });
+    revalidateSettings();
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/settings");
+    revalidatePath("/checkout");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: actionError(error, "Delivery fees could not be saved.") };
   }
 }

@@ -1,22 +1,36 @@
 import type { Metadata } from "next";
-import { LegalPlaceholder } from "@/components/storefront/legal-placeholder";
+import { PolicyArticle } from "@/components/storefront/policy-article";
 import { getSiteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Terms of sale",
-  description: "Aurane terms of sale. Terms are marked as placeholders pending owner review.",
+  description: "Terms for ordering, pricing in naira, payment verification, and consumer rights in Nigeria.",
   alternates: { canonical: `${getSiteUrl()}/terms` },
 };
 
 export default function TermsPage() {
   return (
-    <LegalPlaceholder
-      title="Terms of sale"
-      description="Terms for browsing and purchasing from Aurane."
+    <PolicyArticle
+      eyebrow="Policies"
+      title="Terms of Sale"
+      intro="By ordering you confirm your details are accurate."
       sections={[
-        { heading: "Products and orders", placeholder: "[PLACEHOLDER: Explain product descriptions, order acceptance, stock availability, and how pricing errors are handled.]" },
-        { heading: "Payment", placeholder: "[PLACEHOLDER: Describe Paystack verification and bank-transfer confirmation. Do not describe a transfer as paid until the merchant verifies the funds.]" },
-        { heading: "Liability and contact", placeholder: "[PLACEHOLDER: Add terms reviewed for applicable Nigerian consumer-protection law and the business's contact details.]" },
+        {
+          heading: "Prices and delivery",
+          body: "Prices are in naira; delivery fees are shown before payment.",
+        },
+        {
+          heading: "When an order is accepted",
+          body: "Orders are accepted once payment is verified. Bank transfers require confirmation by Aurane.",
+        },
+        {
+          heading: "Unavailable items",
+          body: "If an item is unavailable after payment, you will be offered a replacement or a full refund.",
+        },
+        {
+          heading: "Governing law",
+          body: "Nigerian law applies. Nothing here limits your rights under the Federal Competition and Consumer Protection Act 2018.",
+        },
       ]}
     />
   );

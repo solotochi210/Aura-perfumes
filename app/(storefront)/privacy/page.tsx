@@ -1,22 +1,40 @@
 import type { Metadata } from "next";
-import { LegalPlaceholder } from "@/components/storefront/legal-placeholder";
+import { PolicyArticle } from "@/components/storefront/policy-article";
 import { getSiteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Privacy notice",
-  description: "Aurane privacy notice and personal-data practices. Details are marked as placeholders pending owner review.",
+  title: "Privacy policy",
+  description: "How we collect, use, and protect customer information, including rights under the Nigeria Data Protection Act 2023.",
   alternates: { canonical: `${getSiteUrl()}/privacy` },
 };
 
 export default function PrivacyPage() {
   return (
-    <LegalPlaceholder
-      title="Privacy notice"
-      description="How Aurane collects and uses customer information."
+    <PolicyArticle
+      eyebrow="Policies"
+      title="Privacy Policy"
+      intro="How we collect and use personal information."
       sections={[
-        { heading: "Information collected", placeholder: "[PLACEHOLDER: Confirm the purposes and lawful basis for collecting name, phone number, email, delivery address, and order records under the Nigeria Data Protection Act.]" },
-        { heading: "Use and sharing", placeholder: "[PLACEHOLDER: Identify payment, delivery, hosting, and email providers that receive data, and what each receives.]" },
-        { heading: "Retention and rights", placeholder: "[PLACEHOLDER: Add retention periods, contact details for privacy requests, and the process for exercising applicable data-subject rights.]" },
+        {
+          heading: "Information we collect",
+          body: "Aurane collects your name, phone number, email, delivery address and order details to process orders, deliver products, provide support and meet legal duties.",
+        },
+        {
+          heading: "Payments and sharing",
+          body: "Paystack processes card payments; we do not store card details. We share only what is necessary with payment, delivery, hosting and email providers. We do not sell personal data.",
+        },
+        {
+          heading: "Marketing",
+          body: "Marketing is sent only with consent, which you may withdraw.",
+        },
+        {
+          heading: "Retention",
+          body: "Transaction records are kept for six years, and other data only as long as needed.",
+        },
+        {
+          heading: "Your rights",
+          body: "Under the Nigeria Data Protection Act 2023 you may request access, correction or deletion, object to processing, or complain to the Nigeria Data Protection Commission. Contact auraneessence@gmail.com.",
+        },
       ]}
     />
   );

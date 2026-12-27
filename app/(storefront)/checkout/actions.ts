@@ -35,13 +35,13 @@ export async function placeTransferOrder(input: unknown) {
 
     const { placed, created } = await createPendingOrder(parsed);
     if (created) {
-      await sendOrderMailSafely(() => notifyAdminOfOrder(placed, "New bank transfer order"));
+      await sendOrderMailSafely(() => notifyAdminOfOrder(placed, "Pending bank transfer payment"));
     }
     revalidatePath("/admin/orders");
     revalidatePath("/admin");
     return { ok: true as const, orderId: placed.id };
   } catch (error) {
-    return { ok: false as const, error: actionError(error, "We could not save this order.") };
+    return { ok: false as const, error: actionError(error, "We could not save this pending payment.") };
   }
 }
 
@@ -49,14 +49,14 @@ export async function reportTransferPaidAction(input: unknown) {
   try {
     const parsed = z.object({ orderId: z.string().min(1) }).safeParse(input);
     if (!parsed.success) {
-      return { ok: false as const, error: "This order could not be confirmed." };
+      return { ok: false as const, error: "This payment could not be updated." };
     }
     if (!(await consumePublicRateLimit("transfer-report", await getRequestIp(), 8))) {
       return { ok: false as const, error: "Too many requests. Please wait and try again." };
     }
     const result = await reportTransferPaid(parsed.data.orderId);
     if (!result.ok) {
-      return { ok: false as const, error: "This order is no longer awaiting a transfer." };
+      return { ok: false as const, error: "This pending payment is no longer awaiting a transfer." };
     }
     return { ok: true as const };
   } catch (error) {

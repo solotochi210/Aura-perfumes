@@ -39,11 +39,11 @@ export function RevenueChart({ data }: { data: TrendPoint[] }) {
           />
           <Tooltip
             formatter={(value) => formatNaira(Number(value ?? 0))}
-            contentStyle={{ background: "#fbf8f4", border: "1px solid #e4d9cb", borderRadius: 0 }}
+            contentStyle={{ background: "#141210", border: "1px solid #2c2822", borderRadius: 0, color: "#f4efe6" }}
           />
           <Legend />
-          <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#1c1612" strokeWidth={1.5} dot={false} />
-          <Line type="monotone" dataKey="profit" name="Profit" stroke="#a68456" strokeWidth={1.5} dot={false} />
+          <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#f4efe6" strokeWidth={1.5} dot={false} />
+          <Line type="monotone" dataKey="profit" name="Profit" stroke="#d4bc8a" strokeWidth={1.5} dot={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

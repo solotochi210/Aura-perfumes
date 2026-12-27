@@ -4,13 +4,13 @@ import { Suspense } from "react";
 import { BrandBar } from "@/components/storefront/brand-bar";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ShopControls } from "@/components/storefront/shop-controls";
-import { searchProducts } from "@/lib/catalog";
+import { listCategories, listSizes, searchProducts } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/utils";
 import { shopQuerySchema, type ShopQuery } from "@/lib/validations/order";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Browse Aurane perfumes, oils, and skin care.",
+  description: "Browse original perfumes by brand, size, and price. Filter and sort the collection.",
   alternates: { canonical: `${getSiteUrl()}/shop` },
 };
 
@@ -50,18 +50,27 @@ export default async function ShopPage({
     sort: clean(params.sort),
   });
   const query = parsed.success ? parsed.data : {};
-  const result = await searchProducts(query);
+  const [result, brands, sizes] = await Promise.all([
+    searchProducts(query),
+    listCategories(),
+    listSizes(),
+  ]);
   const products = result.items;
+  const grouped = !query.sort || query.sort === "brand";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
       <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Collection</p>
-        <h1 className="mt-3 font-serif text-5xl md:text-6xl">The shop</h1>
+        <p className="text-xs uppercase tracking-[0.28em] text-brass">Collection</p>
+        <h1 className="mt-3 font-serif text-5xl md:text-6xl">Shop</h1>
       </header>
-      <BrandBar active={query.category} />
+      <BrandBar brands={brands} active={query.category} />
       <Suspense fallback={<div className="mt-6 h-28 border border-line bg-paper" />}>
-        <ShopControls />
+        <ShopControls
+          key={`${query.q ?? ""}-${query.category ?? ""}-${query.size ?? ""}-${query.min ?? ""}-${query.max ?? ""}-${query.sort ?? ""}`}
+          brands={brands}
+          sizes={sizes}
+        />
       </Suspense>
       <p className="mt-6 text-xs text-muted">
         {result.totalCount === 0
@@ -71,9 +80,12 @@ export default async function ShopPage({
       {products.length === 0 ? (
         <div className="py-20">
           <p className="font-serif text-4xl">No perfumes match</p>
-          <p className="mt-3 text-sm text-muted">Try another name, family, or price.</p>
+          <p className="mt-3 text-sm text-muted">Try another name, brand, size, or price.</p>
+          <Link href="/shop" className="mt-8 inline-flex h-12 items-center border border-ink px-6 text-sm">
+            Clear filters
+          </Link>
         </div>
-      ) : (
+      ) : grouped ? (
         <div className="mt-10 space-y-14">
           {groupByBrand(products).map((group, groupIndex) => (
             <section key={group.brand}>
@@ -89,6 +101,17 @@ export default async function ShopPage({
                 ))}
               </div>
             </section>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              preload={index === 0}
+              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+            />
           ))}
         </div>
       )}

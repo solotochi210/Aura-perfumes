@@ -13,12 +13,12 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f6f1ea",
-          color: "#1c1612",
+          background: "#0c0b09",
+          color: "#f4efe6",
           padding: "72px",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: 8, color: "#8a6a3d" }}>LAGOS · BENIN CITY</div>
+        <div style={{ fontSize: 22, letterSpacing: 8, color: "#d4bc8a" }}>LAGOS · BENIN CITY</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 92, lineHeight: 0.95 }}>Aurane</div>
           <div style={{ marginTop: 16, fontSize: 28 }}>Giving you compliments in a bottle.</div>

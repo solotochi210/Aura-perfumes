@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Cart",
+  description: "Review items in your cart before checkout.",
   robots: { index: false, follow: false },
+  alternates: { canonical: "/cart" },
 };
 
 export default function CartPage() {

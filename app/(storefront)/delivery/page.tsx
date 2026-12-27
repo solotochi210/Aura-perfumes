@@ -1,22 +1,32 @@
 import type { Metadata } from "next";
-import { LegalPlaceholder } from "@/components/storefront/legal-placeholder";
+import { PolicyArticle } from "@/components/storefront/policy-article";
 import { getSiteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Delivery information",
-  description: "Delivery information for Aurane orders. Policy details are marked as placeholders pending owner review.",
+  title: "Delivery policy",
+  description: "When orders are processed, estimated delivery times in Nigeria, and how fees and delays are handled.",
   alternates: { canonical: `${getSiteUrl()}/delivery` },
 };
 
 export default function DeliveryPage() {
   return (
-    <LegalPlaceholder
-      title="Delivery"
-      description="Delivery terms for orders placed with Aurane."
+    <PolicyArticle
+      eyebrow="Policies"
+      title="Delivery Policy"
+      intro="How and when orders are prepared and delivered."
       sections={[
-        { heading: "Delivery areas", placeholder: "[PLACEHOLDER: Confirm delivery coverage, including Lagos and Benin City, and any other locations served.]" },
-        { heading: "Fees and timing", placeholder: "[PLACEHOLDER: Add delivery fees, estimated timelines, cut-off times, and how delays are communicated.]" },
-        { heading: "Address and handover", placeholder: "[PLACEHOLDER: Explain how customers should provide an accurate address and what happens if delivery cannot be completed.]" },
+        {
+          heading: "Processing",
+          body: "Orders are processed after payment is verified.",
+        },
+        {
+          heading: "Estimated times",
+          body: "Estimated delivery is 1 to 3 business days in Lagos and Benin City, and 2 to 7 business days elsewhere in Nigeria.",
+        },
+        {
+          heading: "Fees and delays",
+          body: "Fees are shown at checkout. We will tell you about any delay.",
+        },
       ]}
     />
   );

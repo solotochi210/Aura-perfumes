@@ -16,6 +16,7 @@ export const publicProductSelect = {
   slug: true,
   sizeMl: true,
   featured: true,
+  stockQty: true,
   createdAt: true,
 } satisfies Prisma.ProductSelect;
 
@@ -30,11 +31,11 @@ void _assertNoCost;
 const retiredSampleNames = ["Irora", "Amber Veil", "Cedar Psalm", "Citrus Hour", "Noir Petal", "Salt Silk"];
 const catalogCache = { tags: [CATALOG_TAG], revalidate: 300 };
 
-async function loadFeaturedProducts() {
+async function loadNewArrivals() {
   return db.product.findMany({
-    where: { featured: true, stockStatus: "IN_STOCK", name: { notIn: retiredSampleNames } },
+    where: { stockStatus: "IN_STOCK", name: { notIn: retiredSampleNames } },
     select: publicProductSelect,
-    orderBy: [{ category: "asc" }, { name: "asc" }],
+    orderBy: { createdAt: "desc" },
     take: 8,
   });
 }
@@ -80,6 +81,7 @@ function shopOrderBy(query: ShopQuery): Prisma.ProductOrderByWithRelationInput |
   if (query.sort === "price-asc") return { price: "asc" };
   if (query.sort === "price-desc") return { price: "desc" };
   if (query.sort === "newest") return { createdAt: "desc" };
+  if (query.sort === "brand" || !query.sort) return [{ category: "asc" }, { name: "asc" }];
   return [{ category: "asc" }, { name: "asc" }];
 }
 
@@ -113,22 +115,65 @@ async function loadSearchProducts(query: ShopQuery) {
   return { items, totalCount, page, pageCount };
 }
 
-export async function listFeaturedProducts() {
+export async function listNewArrivals() {
   return withDatabase([], () =>
-    unstable_cache(loadFeaturedProducts, ["featured-products"], catalogCache)(),
+    unstable_cache(loadNewArrivals, ["new-arrivals"], catalogCache)(),
   );
+}
+
+async function loadCategories() {
+  return db.product.findMany({
+    where: { name: { notIn: retiredSampleNames } },
+    distinct: ["category"],
+    select: { category: true },
+    orderBy: { category: "asc" },
+  });
 }
 
 export async function listCategories() {
   const rows = await withDatabase([], () =>
-    db.product.findMany({
-      where: { name: { notIn: retiredSampleNames } },
-      distinct: ["category"],
-      select: { category: true },
-      orderBy: { category: "asc" },
-    }),
+    unstable_cache(loadCategories, ["product-categories"], catalogCache)(),
   );
-  return rows.map((row) => row.category);
+  return rows.map((row) => row.category).filter(Boolean);
+}
+
+async function loadSizes() {
+  return db.product.findMany({
+    where: { name: { notIn: retiredSampleNames }, sizeMl: { gt: 0 } },
+    distinct: ["sizeMl"],
+    select: { sizeMl: true },
+    orderBy: { sizeMl: "asc" },
+  });
+}
+
+export async function listSizes() {
+  const rows = await withDatabase([], () =>
+    unstable_cache(loadSizes, ["product-sizes"], catalogCache)(),
+  );
+  return rows.map((row) => row.sizeMl);
+}
+
+async function loadRelatedProducts(slug: string, category: string) {
+  return db.product.findMany({
+    where: {
+      slug: { not: slug },
+      category,
+      name: { notIn: retiredSampleNames },
+    },
+    select: publicProductSelect,
+    orderBy: [{ stockStatus: "asc" }, { name: "asc" }],
+    take: 4,
+  });
+}
+
+export async function listRelatedProducts(slug: string, category: string) {
+  return withDatabase([], () =>
+    unstable_cache(
+      () => loadRelatedProducts(slug, category),
+      ["related-products", slug, category],
+      catalogCache,
+    )(),
+  );
 }
 
 export async function searchProducts(query: ShopQuery) {

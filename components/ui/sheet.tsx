@@ -15,7 +15,7 @@ export function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content>) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/30" />
+      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60" />
       <SheetPrimitive.Content
         className={cn(
           "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-cream",

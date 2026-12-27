@@ -16,9 +16,9 @@ export function CartLines() {
     return (
       <div className="py-16 text-center">
         <p className="font-serif text-3xl">Your cart is empty</p>
-        <p className="mt-3 text-sm text-muted">The collection is waiting.</p>
+        <p className="mt-3 text-sm text-muted">Add a perfume from the shop to continue.</p>
         <Link href="/shop" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-cream">
-          Browse perfumes
+          Shop
         </Link>
       </div>
     );
@@ -122,7 +122,7 @@ export function CartDrawer() {
               onClick={close}
               className="inline-flex h-12 items-center justify-center bg-ink text-sm text-cream"
             >
-              Checkout
+              Continue to checkout
             </Link>
             <Link
               href="/cart"

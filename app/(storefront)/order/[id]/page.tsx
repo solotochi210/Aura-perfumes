@@ -78,21 +78,23 @@ export default async function OrderPage({
   );
   const nextStep =
     order.status === "PENDING" && order.paymentMethod === "TRANSFER"
-      ? "Send the exact amount to the account below. Then use “I have paid” so the atelier can check the bank account."
+      ? "This is a pending payment, not an order yet. Send the exact amount to the account below, then use “I have paid”."
       : order.status === "AWAITING_CONFIRMATION"
-        ? "Your transfer notice has been received. The atelier will confirm it after checking the bank account."
+        ? "Your transfer notice has been received. This becomes an order only after we confirm the money arrived."
         : order.status === "TRANSFER_REJECTED"
-          ? "The transfer could not be confirmed. Contact us before placing another order."
+          ? "The transfer could not be confirmed. Contact us before starting another payment."
           : order.status === "PAID" || order.status === "FULFILLED"
-            ? "Payment is confirmed. Your order is ready for the atelier."
+            ? "Payment is confirmed. Your order is accepted."
             : order.status === "CANCELLED"
-              ? "This order is cancelled and will not be fulfilled."
+              ? "This payment is cancelled and will not be fulfilled."
               : "We are waiting for payment confirmation.";
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
       {order.status === "PAID" || order.status === "FULFILLED" ? <OrderPaidCleanup /> : null}
-      <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Order {order.publicRef}</p>
+      <p className="text-xs uppercase tracking-[0.28em] text-brass">
+        {order.status === "PAID" || order.status === "FULFILLED" ? "Order" : "Payment"} {order.publicRef}
+      </p>
       <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customerName}.</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         <Badge tone={tone[order.status]}>{ORDER_STATUS_LABELS[order.status]}</Badge>
@@ -136,13 +138,13 @@ export default async function OrderPage({
       (order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION") &&
       settings.accountNumber ? (
         <section className="mt-8 border border-brass/40 bg-paper p-5 text-sm leading-7">
-          <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Bank transfer</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-brass">Bank transfer</p>
           <p className="mt-3">{settings.bankName}</p>
           <p>{settings.accountName}</p>
           <p className="font-medium">{settings.accountNumber}</p>
           <p className="mt-2">Amount: <strong>{formatNaira(order.totalAmount)}</strong></p>
           <p>Reference: <strong>{order.publicRef}</strong></p>
-          <p className="mt-2 text-muted">Use the order reference as the transfer narration.</p>
+          <p className="mt-2 text-muted">Use this reference as the transfer narration.</p>
           {order.status === "PENDING" ? <TransferPaymentReport orderId={order.id} /> : null}
         </section>
       ) : null}

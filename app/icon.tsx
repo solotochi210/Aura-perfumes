@@ -10,15 +10,15 @@ export default function Icon() {
         style={{
           width: 32,
           height: 32,
-          background: "#1c1612",
-          color: "#f6f1ea",
+          background: "#0c0b09",
+          color: "#f4efe6",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           fontSize: 20,
         }}
       >
-        O
+        A
       </div>
     ),
     { ...size },

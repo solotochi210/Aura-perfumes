@@ -28,7 +28,7 @@ function itemRows(order: MailOrder) {
   return order.items
     .map(
       (item) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #e4d9cb;">${escapeHtml(item.name)}${item.sizeMl > 0 ? ` · ${item.sizeMl}ml` : ""} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #e4d9cb;text-align:right;">${escapeHtml(formatNaira(item.unitPrice * item.quantity))}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #2c2822;">${escapeHtml(item.name)}${item.sizeMl > 0 ? ` · ${item.sizeMl}ml` : ""} × ${item.quantity}</td><td style="padding:8px 0;border-bottom:1px solid #2c2822;text-align:right;">${escapeHtml(formatNaira(item.unitPrice * item.quantity))}</td></tr>`,
     )
     .join("");
 }
@@ -45,7 +45,7 @@ function totalRows(order: MailOrder) {
 }
 
 function shell(title: string, body: string) {
-  return `<div style="background:#f6f1ea;padding:32px;font-family:Georgia,serif;color:#1c1612;"><div style="max-width:560px;margin:0 auto;background:#fbf8f4;padding:32px;"><p style="letter-spacing:0.28em;text-transform:uppercase;font-size:11px;font-family:Arial,sans-serif;">Aurane</p><h1 style="font-weight:500;font-size:32px;margin:8px 0 24px;">${escapeHtml(title)}</h1>${body}</div></div>`;
+  return `<div style="background:#0c0b09;padding:32px;font-family:Georgia,serif;color:#f4efe6;"><div style="max-width:560px;margin:0 auto;background:#141210;padding:32px;"><p style="letter-spacing:0.28em;text-transform:uppercase;font-size:11px;font-family:Arial,sans-serif;color:#d4bc8a;">Aurane</p><h1 style="font-weight:500;font-size:32px;margin:8px 0 24px;">${escapeHtml(title)}</h1>${body}</div></div>`;
 }
 
 async function send(to: string, subject: string, html: string) {
@@ -61,18 +61,51 @@ async function send(to: string, subject: string, html: string) {
 
 export async function sendOrderConfirmation(order: MailOrder, invoiceNumber?: string) {
   const url = `${getSiteUrl()}/order/${order.id}`;
+  const pendingTransfer = order.paymentMethod === "TRANSFER";
+  const title = pendingTransfer ? "Pending payment" : "Complete your payment";
+  const intro = pendingTransfer
+    ? `Thank you, ${escapeHtml(order.customerName)}. We saved a pending payment <strong>${escapeHtml(order.publicRef)}</strong>. Transfer the exact amount and use “I have paid”. This becomes an order only after we confirm the money arrived.`
+    : `Thank you, ${escapeHtml(order.customerName)}. We have your checkout <strong>${escapeHtml(order.publicRef)}</strong>${invoiceNumber ? `. Invoice <strong>${escapeHtml(invoiceNumber)}</strong>` : ""}. Complete Paystack payment so we can confirm the order.`;
   const html = shell(
-    "Order confirmed",
-    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. We have your order <strong>${escapeHtml(order.publicRef)}</strong>${invoiceNumber ? `. Invoice <strong>${escapeHtml(invoiceNumber)}</strong>` : ""}.</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#8a6a3d;">View your order</a></p>`,
+    title,
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">${intro}</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View payment details</a></p>`,
   );
-  await send(order.customerEmail, `Order ${order.publicRef} · Aurane`, html);
+  await send(
+    order.customerEmail,
+    pendingTransfer ? `Pending payment ${order.publicRef} · Aurane` : `Checkout ${order.publicRef} · Aurane`,
+    html,
+  );
+}
+
+export async function sendTransferNoticeReceived(order: MailOrder) {
+  const url = `${getSiteUrl()}/order/${order.id}`;
+  const html = shell(
+    "Transfer notice received",
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. We received your notice for pending payment <strong>${escapeHtml(order.publicRef)}</strong>. We will confirm after the money arrives. This is not an order until then.</p><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View payment details</a></p>`,
+  );
+  await send(order.customerEmail, `Transfer notice ${order.publicRef} · Aurane`, html);
+}
+
+export async function sendEnquiryMail(enquiry: {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+}) {
+  const to = process.env.ADMIN_EMAIL || process.env.EMAIL_FROM;
+  if (!to) return;
+  const html = shell(
+    "New enquiry",
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">${escapeHtml(enquiry.name)} · ${escapeHtml(enquiry.email)} · ${escapeHtml(enquiry.phone)}</p><p style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</p>`,
+  );
+  await send(to, `Enquiry from ${enquiry.name}`, html);
 }
 
 export async function sendPaidReceipt(order: MailOrder, receiptNumber?: string) {
   const url = `${getSiteUrl()}/order/${order.id}`;
   const html = shell(
     "Your receipt",
-    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. Order <strong>${escapeHtml(order.publicRef)}</strong> is paid${receiptNumber ? `. Receipt <strong>${escapeHtml(receiptNumber)}</strong>` : ""}.</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#8a6a3d;">View your order</a></p>`,
+    `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. Payment for <strong>${escapeHtml(order.publicRef)}</strong> is confirmed${receiptNumber ? `. Receipt <strong>${escapeHtml(receiptNumber)}</strong>` : ""}. Your order is now accepted.</p><table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;">${itemRows(order)}${totalRows(order)}<tr><td style="padding-top:16px;"><strong>Total</strong></td><td style="padding-top:16px;text-align:right;"><strong>${escapeHtml(formatNaira(order.totalAmount))}</strong></td></tr></table><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View your order</a></p>`,
   );
   await send(order.customerEmail, `Receipt ${order.publicRef} · Aurane`, html);
 }

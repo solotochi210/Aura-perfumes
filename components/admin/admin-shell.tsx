@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
+import { History, Inbox, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
 import { signOutAction } from "@/app/admin/login/actions";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/products", label: "Perfumes", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/audit", label: "Activity", icon: History },
   { href: "/", label: "View shop", icon: Store },

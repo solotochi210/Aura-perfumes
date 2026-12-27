@@ -146,6 +146,48 @@ export default async function DashboardPage({
       </section>
       <section>
         <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-serif text-2xl">Pending transfers</h2>
+          <Link href="/admin/orders?status=AWAITING_CONFIRMATION" className="text-xs uppercase tracking-[0.16em] text-brass">
+            Review transfers
+          </Link>
+        </div>
+        {metrics.pendingTransfers.length === 0 ? (
+          <p className="border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+            No pending bank transfers.
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Ref</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {metrics.pendingTransfers.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell>
+                    <Link href={`/admin/orders/${order.id}`} className="underline-offset-4 hover:underline">
+                      {order.publicRef}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{order.customerName}</TableCell>
+                  <TableCell>{formatNaira(order.totalAmount)}</TableCell>
+                  <TableCell>
+                    <Badge>{ORDER_STATUS_LABELS[order.status as OrderStatus]}</Badge>
+                  </TableCell>
+                  <TableCell>{formatDate(order.createdAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </section>
+      <section>
+        <div className="mb-4 flex items-center justify-between">
           <h2 className="font-serif text-2xl">Recent orders</h2>
           <Link href="/admin/orders" className="text-xs uppercase tracking-[0.16em] text-brass-deep">
             All orders

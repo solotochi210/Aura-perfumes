@@ -106,6 +106,7 @@ model Order {
   channel          OrderChannel     @default(WEBSITE)
   paystackRef      String?          @unique
   deliveryAddress  String           @default("")
+  deliveryState    String           @default("")
   deliveryFee      Int              @default(0)
   giftCardDiscount Int              @default(0)
   giftCardId       String?
@@ -124,6 +125,7 @@ model Order {
   @@index([refundRequired, createdAt])
   @@index([createdAt])
   @@index([customerPhone])
+  @@index([deliveryState])
 }
 
 model PaymentAttempt {
@@ -276,4 +278,21 @@ model LoginAttempt {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+model DeliveryRate {
+  id    String @id @default(cuid())
+  state String @unique
+  fee   Int
+}
+
+model Enquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

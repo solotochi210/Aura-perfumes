@@ -68,6 +68,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <p>{order.customerPhone}</p>
         <p>{order.customerEmail}</p>
         <p className="text-muted">{PAYMENT_LABELS[order.paymentMethod]}</p>
+        {order.deliveryState ? <p className="text-muted">{order.deliveryState}</p> : null}
         {order.deliveryAddress ? <p className="text-muted">{order.deliveryAddress}</p> : null}
       </section>
       {order.refundRequired ? (

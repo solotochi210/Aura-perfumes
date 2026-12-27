@@ -67,8 +67,6 @@ const houses: { match: string; name: string }[] = [
   { match: "pc ", name: "PC" },
 ].sort((left, right) => right.match.length - left.match.length);
 
-export const leadingBrands = ["Lattafa", "Armaf", "Rayhaan", "Aurane", "Afnan", "Al Haramain"] as const;
-
 function titleCase(value: string) {
   return value
     .split(" ")

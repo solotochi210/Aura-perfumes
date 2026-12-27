@@ -7,6 +7,7 @@ import {
   sendOrderConfirmation,
   sendOrderMailSafely,
   sendPaidReceipt,
+  sendTransferNoticeReceived,
 } from "@/lib/email";
 import { nextInvoiceNumber } from "@/lib/invoice";
 import { returnStock, takeStock } from "@/lib/inventory";
@@ -30,9 +31,10 @@ const placedInclude = {
 type OrderWithItems = Prisma.OrderGetPayload<{ include: typeof placedInclude }>;
 type ActivePaymentMethod = Exclude<PaymentMethod, "WHATSAPP">;
 
-type OrderInput = Omit<CheckoutInput, "checkoutKey" | "quotedTotal"> & {
+type OrderInput = Omit<CheckoutInput, "checkoutKey" | "quotedTotal" | "deliveryState"> & {
   checkoutKey?: string;
   quotedTotal?: number;
+  deliveryState?: string;
 };
 
 export type PlacedOrder = {
@@ -91,9 +93,28 @@ type CheckoutTotals = {
   totalAmount: number;
 };
 
+async function resolveDeliveryFee(
+  tx: Prisma.TransactionClient,
+  deliveryState: string | undefined,
+) {
+  if (deliveryState) {
+    const rate = await tx.deliveryRate.findUnique({
+      where: { state: deliveryState },
+      select: { fee: true },
+    });
+    if (rate) return rate.fee;
+  }
+  const settings = await tx.settings.findUnique({ where: { id: "default" }, select: { deliveryFee: true } });
+  return settings?.deliveryFee ?? 0;
+}
+
 async function calculateTotals(
   tx: Prisma.TransactionClient,
-  input: CheckoutQuoteInput,
+  input: {
+    items: CheckoutQuoteInput["items"];
+    giftCardCode?: string;
+    deliveryState?: string;
+  },
   includeDeliveryFee = true,
 ): Promise<CheckoutTotals> {
   const ids = input.items.map((item) => item.productId);
@@ -129,10 +150,7 @@ async function calculateTotals(
     giftCardDiscount = Math.min(card.balance, subtotal);
   }
 
-  const settings = includeDeliveryFee
-    ? await tx.settings.findUnique({ where: { id: "default" }, select: { deliveryFee: true } })
-    : null;
-  const deliveryFee = settings?.deliveryFee ?? 0;
+  const deliveryFee = includeDeliveryFee ? await resolveDeliveryFee(tx, input.deliveryState) : 0;
   const totalAmount = subtotal - giftCardDiscount + deliveryFee;
   if (!Number.isSafeInteger(totalAmount) || totalAmount < 0 || totalAmount > 2_000_000_000) {
     throw new Error("This order total is too large.");
@@ -221,6 +239,7 @@ export async function createPendingOrder(
           customerPhone: input.customerPhone,
           customerEmail: (extras?.customerEmail ?? input.customerEmail).trim().toLowerCase(),
           deliveryAddress: input.deliveryAddress,
+          deliveryState: input.deliveryState ?? "",
           deliveryFee: totals.deliveryFee,
           giftCardDiscount: totals.giftCardDiscount,
           giftCardId: totals.giftCardId,
@@ -436,12 +455,25 @@ export async function reportTransferPaid(orderId: string) {
       revalidatePath("/admin/orders");
       revalidatePath(`/admin/orders/${orderId}`);
       revalidatePath(`/order/${orderId}`);
-      return { ok: true as const, changed: true };
+      return { ok: true as const, changed: true, order };
     }
     const current = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
     return current?.status === "AWAITING_CONFIRMATION"
       ? { ok: true as const, changed: false }
       : { ok: false as const, reason: "state" as const };
+  }).then(async (result) => {
+    if (result.ok && result.changed && "order" in result && result.order?.customerEmail) {
+      const placed = await db.order.findUnique({
+        where: { id: orderId },
+        include: placedInclude,
+      });
+      if (placed) {
+        await sendOrderMailSafely(() => sendTransferNoticeReceived(toPlacedOrder(placed)));
+      }
+    }
+    return result.ok
+      ? { ok: true as const, changed: result.changed }
+      : result;
   });
 }
 

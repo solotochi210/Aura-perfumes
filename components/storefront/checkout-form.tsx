@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
 import { formatNaira } from "@/lib/money";
+import { NIGERIAN_STATES } from "@/lib/nigeria";
 import { useCart } from "@/store/cart";
 import type { PublicSettings } from "@/lib/settings";
 import { placeTransferOrder, quoteCheckout } from "@/app/(storefront)/checkout/actions";
@@ -16,7 +18,13 @@ import { Textarea } from "@/components/ui/textarea";
 
 type FormValues = Pick<
   CheckoutInput,
-  "customerName" | "customerPhone" | "customerEmail" | "deliveryAddress" | "paymentMethod" | "giftCardCode"
+  | "customerName"
+  | "customerPhone"
+  | "customerEmail"
+  | "deliveryAddress"
+  | "deliveryState"
+  | "paymentMethod"
+  | "giftCardCode"
 >;
 type Quote = {
   items: { productId: string; name: string; sizeMl: number; quantity: number; unitPrice: number }[];
@@ -36,11 +44,16 @@ export function CheckoutForm({
   const items = useCart((state) => state.items);
   const clear = useCart((state) => state.clear);
   const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [pending, setPending] = useState(false);
   const [quote, setQuote] = useState<{ key: string; data: Quote } | null>(null);
   const [quotePending, setQuotePending] = useState(false);
   const [quoteError, setQuoteError] = useState("");
   const checkoutKey = useSyncExternalStore(subscribeCheckoutKey, getCheckoutKeySnapshot, () => "");
+  const bankTransferEnabled =
+    Boolean(settings.bankName.trim()) &&
+    Boolean(settings.accountName.trim()) &&
+    Boolean(settings.accountNumber.trim());
   const form = useForm<FormValues>({
     resolver: zodResolver(
       checkoutSchema.pick({
@@ -48,6 +61,7 @@ export function CheckoutForm({
         customerPhone: true,
         customerEmail: true,
         deliveryAddress: true,
+        deliveryState: true,
         paymentMethod: true,
         giftCardCode: true,
       }),
@@ -57,23 +71,22 @@ export function CheckoutForm({
       customerPhone: "",
       customerEmail: "",
       deliveryAddress: "",
+      deliveryState: "Lagos",
       paymentMethod: paystackEnabled ? "PAYSTACK" : "TRANSFER",
       giftCardCode: "",
     },
   });
   const giftCardCode = useWatch({ control: form.control, name: "giftCardCode" });
+  const deliveryState = useWatch({ control: form.control, name: "deliveryState" });
   const method = useWatch({ control: form.control, name: "paymentMethod" });
 
-  const bankTransferEnabled =
-    Boolean(settings.bankName.trim()) &&
-    Boolean(settings.accountName.trim()) &&
-    Boolean(settings.accountNumber.trim());
   const quoteInput = useMemo(
     () => ({
       items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
       giftCardCode: giftCardCode?.trim() || undefined,
+      deliveryState,
     }),
-    [giftCardCode, items],
+    [deliveryState, giftCardCode, items],
   );
   const quoteRequestKey = JSON.stringify(quoteInput);
   const activeQuote = quote?.key === quoteRequestKey ? quote.data : null;
@@ -87,7 +100,13 @@ export function CheckoutForm({
   }, []);
 
   useEffect(() => {
-    if (items.length === 0) {
+    if (!paystackEnabled && bankTransferEnabled) {
+      form.setValue("paymentMethod", "TRANSFER");
+    }
+  }, [bankTransferEnabled, form, paystackEnabled]);
+
+  useEffect(() => {
+    if (items.length === 0 || !deliveryState) {
       return;
     }
     let active = true;
@@ -117,7 +136,7 @@ export function CheckoutForm({
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [items.length, quoteInput, quoteRequestKey]);
+  }, [deliveryState, items.length, quoteInput, quoteRequestKey]);
 
   const methodAvailable =
     (method === "PAYSTACK" && paystackEnabled) || (method === "TRANSFER" && bankTransferEnabled);
@@ -125,7 +144,8 @@ export function CheckoutForm({
   if (items.length === 0) {
     return (
       <div className="py-20">
-        <h1 className="font-serif text-5xl">Nothing to checkout</h1>
+        <h1 className="font-serif text-5xl">Your cart is empty</h1>
+        <p className="mt-3 text-sm text-muted">Add a perfume before checkout.</p>
         <button
           type="button"
           onClick={() => router.push("/shop")}
@@ -148,7 +168,19 @@ export function CheckoutForm({
     }
   }
 
+  async function goToPayment() {
+    const valid = await form.trigger([
+      "customerName",
+      "customerPhone",
+      "customerEmail",
+      "deliveryAddress",
+      "deliveryState",
+    ]);
+    if (valid) setStep(3);
+  }
+
   async function onSubmit(values: FormValues) {
+    if (step !== 3) return;
     if (!activeQuote || !checkoutKey || !methodAvailable) return;
     const payload: CheckoutInput = {
       ...values,
@@ -202,86 +234,156 @@ export function CheckoutForm({
     }
   }
 
-  const submitLabel = method === "PAYSTACK" ? "Pay with Paystack" : "Place transfer order";
+  const submitLabel = method === "PAYSTACK" ? "Pay with Paystack" : "Save pending payment";
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
       <div className="space-y-8">
         <section>
           <h1 className="font-serif text-5xl">Checkout</h1>
-          <p className="mt-3 text-sm text-ink-soft">Guest checkout. No account needed.</p>
+          <p className="mt-3 text-sm text-ink-soft">Cart, then delivery details, then payment. Guest checkout.</p>
+          <ol className="mt-6 flex flex-wrap gap-3 text-xs uppercase tracking-[0.16em] text-muted">
+            <li className={step === 1 ? "text-ink" : undefined}>1. Cart</li>
+            <li className={step === 2 ? "text-ink" : undefined}>2. Delivery</li>
+            <li className={step === 3 ? "text-ink" : undefined}>3. Payment</li>
+          </ol>
         </section>
-        <section className="grid gap-4">
-          <div>
-            <Label htmlFor="customerName">Name</Label>
-            <Input id="customerName" className="mt-2" {...form.register("customerName")} />
-            <FieldError message={form.formState.errors.customerName?.message} />
-          </div>
-          <div>
-            <Label htmlFor="customerPhone">Phone</Label>
-            <Input id="customerPhone" className="mt-2" inputMode="tel" {...form.register("customerPhone")} />
-            <FieldError message={form.formState.errors.customerPhone?.message} />
-          </div>
-          <div>
-            <Label htmlFor="customerEmail">Email</Label>
-            <Input id="customerEmail" className="mt-2" type="email" {...form.register("customerEmail")} />
-            <FieldError message={form.formState.errors.customerEmail?.message} />
-          </div>
-          <div>
-            <Label htmlFor="deliveryAddress">Delivery address</Label>
-            <Textarea id="deliveryAddress" className="mt-2 min-h-28" {...form.register("deliveryAddress")} />
-            <FieldError message={form.formState.errors.deliveryAddress?.message} />
-          </div>
-          <div>
-            <Label htmlFor="giftCardCode">Gift card</Label>
-            <Input id="giftCardCode" className="mt-2" {...form.register("giftCardCode")} placeholder="Optional" />
-          </div>
-        </section>
-        <fieldset className="space-y-3">
-          <legend className="text-xs uppercase tracking-[0.18em] text-muted">Payment</legend>
-          <label className={`flex gap-3 border border-line bg-paper p-4 ${paystackEnabled ? "cursor-pointer" : "opacity-60"}`}>
-            <input
-              type="radio"
-              value="PAYSTACK"
-              className="mt-1"
-              disabled={!paystackEnabled}
-              {...form.register("paymentMethod")}
-            />
-            <span>
-              <span className="block text-sm">Card or bank via Paystack</span>
-              <span className="mt-1 block text-sm text-muted">
-                {paystackEnabled ? "Pay securely with Paystack." : "Online card payment is temporarily unavailable."}
-              </span>
-            </span>
-          </label>
-          <label className={`flex gap-3 border border-line bg-paper p-4 ${bankTransferEnabled ? "cursor-pointer" : "opacity-60"}`}>
-            <input
-              type="radio"
-              value="TRANSFER"
-              className="mt-1"
-              disabled={!bankTransferEnabled}
-              {...form.register("paymentMethod")}
-            />
-            <span>
-              <span className="block text-sm">Bank transfer</span>
-              <span className="mt-1 block text-sm text-muted">
-                Create the order to receive its payment reference and confirmation button.
-              </span>
-            </span>
-          </label>
-        </fieldset>
-        {method === "TRANSFER" ? (
-          <section className="border border-brass/40 bg-paper p-5 text-sm leading-7">
-            <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Transfer to</p>
-            <p className="mt-3">{settings.bankName}</p>
-            <p>{settings.accountName}</p>
-            <p className="font-medium">{settings.accountNumber}</p>
-            <p className="mt-2 text-muted">Your exact total and order reference will appear after you place the order.</p>
+
+        {step === 1 ? (
+          <section className="space-y-4">
+            <ul className="space-y-4 border border-line bg-paper p-5 text-sm">
+              {items.map((item) => (
+                <li key={item.productId} className="flex justify-between gap-4">
+                  <span>
+                    {item.name}
+                    {item.sizeMl > 0 ? (
+                      <span className="block text-xs text-muted">
+                        {item.sizeMl}ml × {item.quantity}
+                      </span>
+                    ) : (
+                      <span className="block text-xs text-muted">Quantity × {item.quantity}</span>
+                    )}
+                  </span>
+                  <span>{formatNaira(item.price * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/cart" className="inline-flex h-12 items-center border border-ink px-6 text-sm">
+                Edit cart
+              </Link>
+              <button type="button" onClick={() => setStep(2)} className="h-12 bg-ink px-6 text-sm text-cream">
+                Continue to delivery
+              </button>
+            </div>
           </section>
+        ) : null}
+
+        {step === 2 ? (
+          <section className="grid gap-4">
+            <div>
+              <Label htmlFor="customerName">Name</Label>
+              <Input id="customerName" className="mt-2" autoComplete="name" {...form.register("customerName")} />
+              <FieldError message={form.formState.errors.customerName?.message} />
+            </div>
+            <div>
+              <Label htmlFor="customerPhone">Phone</Label>
+              <Input id="customerPhone" className="mt-2" inputMode="tel" autoComplete="tel" {...form.register("customerPhone")} />
+              <FieldError message={form.formState.errors.customerPhone?.message} />
+            </div>
+            <div>
+              <Label htmlFor="customerEmail">Email</Label>
+              <Input id="customerEmail" className="mt-2" type="email" autoComplete="email" {...form.register("customerEmail")} />
+              <FieldError message={form.formState.errors.customerEmail?.message} />
+            </div>
+            <div>
+              <Label htmlFor="deliveryState">State</Label>
+              <select
+                id="deliveryState"
+                className="mt-2 h-12 w-full border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-brass"
+                {...form.register("deliveryState")}
+              >
+                {NIGERIAN_STATES.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+              <FieldError message={form.formState.errors.deliveryState?.message} />
+            </div>
+            <div>
+              <Label htmlFor="deliveryAddress">Delivery address</Label>
+              <Textarea id="deliveryAddress" className="mt-2 min-h-28" autoComplete="street-address" {...form.register("deliveryAddress")} />
+              <FieldError message={form.formState.errors.deliveryAddress?.message} />
+            </div>
+            <div>
+              <Label htmlFor="giftCardCode">Gift card</Label>
+              <Input id="giftCardCode" className="mt-2" {...form.register("giftCardCode")} placeholder="Optional" />
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={() => setStep(1)} className="h-12 border border-ink px-6 text-sm">
+                Back to cart
+              </button>
+              <button type="button" onClick={() => void goToPayment()} className="h-12 bg-ink px-6 text-sm text-cream">
+                Continue to payment
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <fieldset className="space-y-3">
+              <legend className="text-xs uppercase tracking-[0.18em] text-muted">Payment</legend>
+              {paystackEnabled ? (
+                <label className="flex cursor-pointer gap-3 border border-line bg-paper p-4">
+                  <input type="radio" value="PAYSTACK" className="mt-1" {...form.register("paymentMethod")} />
+                  <span>
+                    <span className="block text-sm">Paystack</span>
+                    <span className="mt-1 block text-sm text-muted">Pay securely with card or bank through Paystack.</span>
+                  </span>
+                </label>
+              ) : (
+                <p className="border border-line bg-paper p-4 text-sm text-muted">
+                  Online card payment is temporarily unavailable.
+                </p>
+              )}
+              {bankTransferEnabled ? (
+                <label className="flex cursor-pointer gap-3 border border-line bg-paper p-4">
+                  <input type="radio" value="TRANSFER" className="mt-1" {...form.register("paymentMethod")} />
+                  <span>
+                    <span className="block text-sm">Bank transfer</span>
+                    <span className="mt-1 block text-sm text-muted">
+                      Transfer the exact amount. “I have paid” saves a pending payment until we confirm the money arrived.
+                    </span>
+                  </span>
+                </label>
+              ) : null}
+            </fieldset>
+            {method === "TRANSFER" && bankTransferEnabled ? (
+              <section className="border border-brass/40 bg-paper p-5 text-sm leading-7">
+                <p className="text-xs uppercase tracking-[0.18em] text-brass">Transfer to</p>
+                <p className="mt-3">{settings.bankName}</p>
+                <p>{settings.accountName}</p>
+                <p className="font-medium">{settings.accountNumber}</p>
+                {activeQuote ? (
+                  <p className="mt-2">
+                    Exact amount: <strong>{formatNaira(activeQuote.totalAmount)}</strong>
+                  </p>
+                ) : null}
+                <p className="mt-2 text-muted">
+                  The payment reference appears after you save this pending payment. Use that reference as the transfer narration.
+                </p>
+              </section>
+            ) : null}
+            <button type="button" onClick={() => setStep(2)} className="h-12 border border-ink px-6 text-sm">
+              Back to delivery
+            </button>
+          </>
         ) : null}
       </div>
       <aside className="h-fit border border-line bg-paper p-6">
-        <h2 className="font-serif text-3xl">Order</h2>
+        <h2 className="font-serif text-3xl">Total</h2>
         {items.length > 0 && activeQuote ? (
           <>
             <ul className="mt-6 space-y-4 text-sm">
@@ -322,13 +424,17 @@ export function CheckoutForm({
         {!paystackEnabled && !bankTransferEnabled ? (
           <p role="alert" className="mt-4 text-sm text-danger">Payments are not configured. Please contact us.</p>
         ) : null}
-        <button
-          type="submit"
-          disabled={pending || quotePending || !activeQuote || !checkoutKey || !methodAvailable}
-          className="mt-6 h-14 w-full bg-ink text-sm text-cream disabled:opacity-50"
-        >
-          {pending ? "Please wait" : quotePending ? "Calculating total" : submitLabel}
-        </button>
+        {step === 3 ? (
+          <button
+            type="submit"
+            disabled={pending || quotePending || !activeQuote || !checkoutKey || !methodAvailable}
+            className="mt-6 h-14 w-full bg-ink text-sm text-cream disabled:opacity-50"
+          >
+            {pending ? "Please wait" : quotePending ? "Calculating total" : submitLabel}
+          </button>
+        ) : (
+          <p className="mt-6 text-sm text-muted">The server calculates the total, including delivery for your state.</p>
+        )}
       </aside>
     </form>
   );

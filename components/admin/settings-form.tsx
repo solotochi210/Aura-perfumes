@@ -50,7 +50,7 @@ export function SettingsForm({ settings }: { settings: PublicSettings }) {
       <Field label="Account number" error={form.formState.errors.accountNumber?.message}>
         <Input {...form.register("accountNumber")} />
       </Field>
-      <Field label="Delivery fee (NGN)" error={form.formState.errors.deliveryFee?.message}>
+      <Field label="Default delivery fee (NGN)" error={form.formState.errors.deliveryFee?.message}>
         <Input
           type="number"
           min="0"

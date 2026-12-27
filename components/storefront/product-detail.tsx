@@ -19,6 +19,7 @@ export function ProductDetail({ product }: {
     category: string;
     images: string[];
     stockStatus: StockStatus;
+    stockQty: number;
   };
 }) {
   const [active, setActive] = useState(0);
@@ -76,7 +77,7 @@ export function ProductDetail({ product }: {
         <p className="mt-4 text-lg">{formatNaira(product.price)}</p>
         <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
           {product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}
-          {STOCK_LABELS[product.stockStatus]}
+          {product.stockStatus === "IN_STOCK" ? `${product.stockQty} in stock` : STOCK_LABELS[product.stockStatus]}
         </p>
         <p className="mt-8 max-w-xl text-base leading-8 text-ink-soft">{product.description}</p>
         <div className="mt-10 grid gap-3">

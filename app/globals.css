@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f1ea;
-  --foreground: #1c1612;
+  --background: #0c0b09;
+  --foreground: #f4efe6;
 }
 
 @theme inline {
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
-  --color-cream: #f6f1ea;
-  --color-cream-deep: #efe6d9;
-  --color-paper: #fbf8f4;
-  --color-ink: #1c1612;
-  --color-ink-soft: #433b34;
-  --color-muted: #8a8178;
-  --color-brass: #a68456;
-  --color-brass-deep: #8a6a3d;
-  --color-line: #e4d9cb;
-  --color-danger: #8d3b3b;
-  --color-success: #2c5c45;
+  --color-cream: #0c0b09;
+  --color-cream-deep: #161410;
+  --color-paper: #141210;
+  --color-ink: #f4efe6;
+  --color-ink-soft: #d8d0c4;
+  --color-muted: #b5ab9e;
+  --color-brass: #d4bc8a;
+  --color-brass-deep: #e0c99a;
+  --color-line: #2c2822;
+  --color-danger: #e08a8a;
+  --color-success: #8fbfa4;
 }
 
 @layer base {
@@ -33,36 +33,32 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: #e7d7bc;
-    color: #1c1612;
+    background: #d4bc8a;
+    color: #0c0b09;
   }
-}
 
-@keyframes aurane-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
   }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.aurane-marquee {
-  animation: aurane-marquee 42s linear infinite;
-  will-change: transform;
-}
-
-.aurane-marquee:hover {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurane-marquee {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

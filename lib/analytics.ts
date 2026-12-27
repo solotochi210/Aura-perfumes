@@ -21,6 +21,7 @@ export async function getDashboardMetrics() {
     refundReviewCount,
     recent,
     orderCountMonth,
+    pendingTransfers,
   ] =
     await Promise.all([
       db.order.findMany({
@@ -57,6 +58,22 @@ export async function getDashboardMetrics() {
       }),
       db.order.count({
         where: { createdAt: { gte: startOfMonth }, status: { not: "CANCELLED" } },
+      }),
+      db.order.findMany({
+        where: {
+          paymentMethod: "TRANSFER",
+          status: { in: ["PENDING", "AWAITING_CONFIRMATION"] },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: {
+          id: true,
+          publicRef: true,
+          customerName: true,
+          totalAmount: true,
+          status: true,
+          createdAt: true,
+        },
       }),
     ]);
 
@@ -108,6 +125,7 @@ export async function getDashboardMetrics() {
     refundReviewCount,
     trend,
     recent,
+    pendingTransfers,
   };
 }
 

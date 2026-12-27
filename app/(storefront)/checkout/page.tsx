@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Checkout",
+  description: "Enter delivery details and pay securely.",
   robots: { index: false, follow: false },
+  alternates: { canonical: "/checkout" },
 };
 
 export default async function CheckoutPage() {
