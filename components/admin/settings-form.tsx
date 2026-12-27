@@ -1,11 +1,12 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { settingsSchema, type SettingsInput } from "@/lib/validations/settings";
 import { saveSettings } from "@/app/admin/(panel)/settings/actions";
 import type { PublicSettings } from "@/lib/settings";
+import { koboToNaira } from "@/lib/money";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +16,7 @@ export function SettingsForm({ settings }: { settings: PublicSettings }) {
     resolver: zodResolver(settingsSchema),
     defaultValues: settings,
   });
+  const deliveryFee = useWatch({ control: form.control, name: "deliveryFee" });
 
   async function onSubmit(values: SettingsInput) {
     const result = await saveSettings(values);
@@ -47,6 +49,20 @@ export function SettingsForm({ settings }: { settings: PublicSettings }) {
       </Field>
       <Field label="Account number" error={form.formState.errors.accountNumber?.message}>
         <Input {...form.register("accountNumber")} />
+      </Field>
+      <Field label="Delivery fee (NGN)" error={form.formState.errors.deliveryFee?.message}>
+        <Input
+          type="number"
+          min="0"
+          step="0.01"
+          value={koboToNaira(deliveryFee ?? 0)}
+          onChange={(event) => {
+            form.setValue("deliveryFee", Math.round((Number(event.target.value) || 0) * 100), {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }}
+        />
       </Field>
       <Field label="WhatsApp number" error={form.formState.errors.whatsappNumber?.message}>
         <Input placeholder="0803 000 0000" {...form.register("whatsappNumber")} />

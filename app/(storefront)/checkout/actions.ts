@@ -1,12 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { actionError } from "@/lib/errors";
 import { notifyAdminOfOrder, sendOrderMailSafely } from "@/lib/email";
-import { createPendingOrder } from "@/lib/orders";
+import { createPendingOrder, getCheckoutQuote, reportTransferPaid } from "@/lib/orders";
+import { consumePublicRateLimit, getRequestIp } from "@/lib/rate-limit";
 import { getPublicSettings } from "@/lib/settings";
-import { checkoutSchema } from "@/lib/validations/checkout";
-import { orderWhatsappMessage, whatsappHref } from "@/lib/whatsapp";
+import { checkoutQuoteSchema, checkoutSchema } from "@/lib/validations/checkout";
+
+export async function quoteCheckout(input: unknown) {
+  try {
+    const parsed = checkoutQuoteSchema.parse(input);
+    return { ok: true as const, quote: await getCheckoutQuote(parsed) };
+  } catch (error) {
+    return { ok: false as const, error: actionError(error, "We could not calculate the order total.") };
+  }
+}
 
 export async function placeTransferOrder(input: unknown) {
   try {
@@ -14,8 +24,19 @@ export async function placeTransferOrder(input: unknown) {
     if (parsed.paymentMethod !== "TRANSFER") {
       return { ok: false as const, error: "Choose bank transfer to continue." };
     }
-    const { placed } = await createPendingOrder(parsed);
-    await sendOrderMailSafely(() => notifyAdminOfOrder(placed, "Transfer to confirm"));
+    if (!(await consumePublicRateLimit("checkout-transfer", await getRequestIp(), 10))) {
+      return { ok: false as const, error: "Too many checkout attempts. Please wait and try again." };
+    }
+
+    const settings = await getPublicSettings();
+    if (!settings.bankName.trim() || !settings.accountName.trim() || !settings.accountNumber.trim()) {
+      return { ok: false as const, error: "Bank transfer is not configured. Please contact us." };
+    }
+
+    const { placed, created } = await createPendingOrder(parsed);
+    if (created) {
+      await sendOrderMailSafely(() => notifyAdminOfOrder(placed, "New bank transfer order"));
+    }
     revalidatePath("/admin/orders");
     revalidatePath("/admin");
     return { ok: true as const, orderId: placed.id };
@@ -24,33 +45,21 @@ export async function placeTransferOrder(input: unknown) {
   }
 }
 
-export async function placeWhatsappOrder(input: unknown) {
+export async function reportTransferPaidAction(input: unknown) {
   try {
-    const parsed = checkoutSchema.parse(input);
-    if (parsed.paymentMethod !== "WHATSAPP") {
-      return { ok: false as const, error: "Choose WhatsApp to continue." };
+    const parsed = z.object({ orderId: z.string().min(1) }).safeParse(input);
+    if (!parsed.success) {
+      return { ok: false as const, error: "This order could not be confirmed." };
     }
-    const settings = await getPublicSettings();
-    if (!settings.whatsappNumber) {
-      return { ok: false as const, error: "WhatsApp ordering is not set up yet." };
+    if (!(await consumePublicRateLimit("transfer-report", await getRequestIp(), 8))) {
+      return { ok: false as const, error: "Too many requests. Please wait and try again." };
     }
-    const { placed } = await createPendingOrder(parsed);
-    const url = whatsappHref(
-      settings.whatsappNumber,
-      orderWhatsappMessage({
-        businessName: settings.businessName,
-        customerName: placed.customerName,
-        customerPhone: placed.customerPhone,
-        publicRef: placed.publicRef,
-        totalAmount: placed.totalAmount,
-        items: placed.items,
-      }),
-    );
-    if (!url) return { ok: false as const, error: "WhatsApp ordering is not set up yet." };
-    await sendOrderMailSafely(() => notifyAdminOfOrder(placed, "WhatsApp order"));
-    revalidatePath("/admin/orders");
-    return { ok: true as const, orderId: placed.id, url };
+    const result = await reportTransferPaid(parsed.data.orderId);
+    if (!result.ok) {
+      return { ok: false as const, error: "This order is no longer awaiting a transfer." };
+    }
+    return { ok: true as const };
   } catch (error) {
-    return { ok: false as const, error: actionError(error, "We could not save this order.") };
+    return { ok: false as const, error: actionError(error, "We could not update this transfer.") };
   }
 }

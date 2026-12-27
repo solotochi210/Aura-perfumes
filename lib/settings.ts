@@ -12,6 +12,7 @@ const publicSettingsSelect = {
   bankName: true,
   accountName: true,
   accountNumber: true,
+  deliveryFee: true,
   whatsappNumber: true,
 } as const;
 

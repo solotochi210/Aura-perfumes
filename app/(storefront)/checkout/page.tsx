@@ -11,7 +11,7 @@ export default async function CheckoutPage() {
   const settings = await getPublicSettings();
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <CheckoutForm settings={settings} />
+      <CheckoutForm settings={settings} paystackEnabled={Boolean(process.env.PAYSTACK_SECRET_KEY)} />
     </div>
   );
 }

@@ -96,7 +96,8 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                     <span className="min-w-0">
                       <p className="font-medium">{product.name}</p>
                       <p className="text-xs text-muted">
-                        {product.category} · {product.sizeMl}ml
+                        {product.category}
+                        {product.sizeMl > 0 ? ` · ${product.sizeMl}ml` : ""}
                         {product.color ? ` · ${product.color}` : ""}
                         {product.texture ? ` · ${product.texture}` : ""}
                       </p>

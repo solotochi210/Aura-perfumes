@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BrandBar } from "@/components/storefront/brand-bar";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ShopControls } from "@/components/storefront/shop-controls";
 import { searchProducts } from "@/lib/catalog";
-import { getPublicSettings } from "@/lib/settings";
-import { shopQuerySchema } from "@/lib/validations/order";
+import { getSiteUrl } from "@/lib/utils";
+import { shopQuerySchema, type ShopQuery } from "@/lib/validations/order";
 
 export const metadata: Metadata = {
   title: "Shop",
   description: "Browse Aurane perfumes, oils, and skin care.",
+  alternates: { canonical: `${getSiteUrl()}/shop` },
 };
 
 function groupByBrand<T extends { category: string }>(products: T[]) {
@@ -44,10 +46,12 @@ export default async function ShopPage({
     size: clean(params.size),
     min: clean(params.min),
     max: clean(params.max),
+    page: clean(params.page),
     sort: clean(params.sort),
   });
   const query = parsed.success ? parsed.data : {};
-  const [products, settings] = await Promise.all([searchProducts(query), getPublicSettings()]);
+  const result = await searchProducts(query);
+  const products = result.items;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
@@ -59,6 +63,11 @@ export default async function ShopPage({
       <Suspense fallback={<div className="mt-6 h-28 border border-line bg-paper" />}>
         <ShopControls />
       </Suspense>
+      <p className="mt-6 text-xs text-muted">
+        {result.totalCount === 0
+          ? "No products"
+          : `Showing ${(result.page - 1) * 24 + 1}–${Math.min(result.page * 24, result.totalCount)} of ${result.totalCount} products`}
+      </p>
       {products.length === 0 ? (
         <div className="py-20">
           <p className="font-serif text-4xl">No perfumes match</p>
@@ -74,7 +83,6 @@ export default async function ShopPage({
                   <ProductCard
                     key={product.id}
                     product={product}
-                    whatsappNumber={settings.whatsappNumber}
                     priority={index < 2}
                   />
                 ))}
@@ -83,6 +91,42 @@ export default async function ShopPage({
           ))}
         </div>
       )}
+      {result.pageCount > 1 ? (
+        <nav aria-label="Shop pages" className="mt-12 flex items-center justify-center gap-5 text-sm">
+          {result.page > 1 ? (
+            <Link href={shopPageHref(query, result.page - 1)} className="inline-flex min-h-11 items-center underline">
+              Previous
+            </Link>
+          ) : (
+            <span className="text-muted">Previous</span>
+          )}
+          <span className="text-muted">Page {result.page} of {result.pageCount}</span>
+          {result.page < result.pageCount ? (
+            <Link href={shopPageHref(query, result.page + 1)} className="inline-flex min-h-11 items-center underline">
+              Next
+            </Link>
+          ) : (
+            <span className="text-muted">Next</span>
+          )}
+        </nav>
+      ) : null}
     </div>
   );
+}
+
+function shopPageHref(query: ShopQuery, page: number) {
+  const params = new URLSearchParams();
+  const filters = {
+    q: query.q,
+    category: query.category,
+    size: query.size,
+    min: query.min,
+    max: query.max,
+    sort: query.sort,
+  };
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined) params.set(key, String(value));
+  }
+  params.set("page", String(page));
+  return `/shop?${params.toString()}`;
 }

@@ -12,8 +12,10 @@ export type StockStatus = (typeof STOCK_STATUSES)[number];
 
 export const ORDER_STATUSES = [
   "PENDING",
+  "AWAITING_CONFIRMATION",
   "PAID",
   "FULFILLED",
+  "TRANSFER_REJECTED",
   "CANCELLED",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -29,8 +31,10 @@ export const STOCK_LABELS: Record<StockStatus, string> = {
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "Pending",
+  AWAITING_CONFIRMATION: "Awaiting confirmation",
   PAID: "Paid",
   FULFILLED: "Fulfilled",
+  TRANSFER_REJECTED: "Transfer rejected",
   CANCELLED: "Cancelled",
 };
 
@@ -49,16 +53,20 @@ export const DEFAULT_SETTINGS = {
   bankName: "",
   accountName: "",
   accountNumber: "",
+  deliveryFee: 0,
   whatsappNumber: "08133905244",
 };
 
-/** Starter house details so WhatsApp, transfer, and documents work before the owner edits Settings. */
+/** Non-sensitive brand defaults; payment account details stay blank until configured by the owner. */
 export const STARTER_HOUSE = {
-  businessEmail: "hello@ojoma.local",
-  businessPhone: "08030000000",
-  businessAddress: "Lagos, Nigeria",
-  bankName: "Your bank",
-  accountName: "Ojoma",
-  accountNumber: "0000000000",
-  whatsappNumber: "08030000000",
+  businessName: "Aurane",
+  tagline: "Giving you compliments in a bottle",
+  businessEmail: "auraneessence@gmail.com",
+  businessPhone: "08133905244",
+  businessAddress: "3 palm avenue, Newton street, Ekosodin, Benin City, Edo",
+  bankName: "",
+  accountName: "",
+  accountNumber: "",
+  deliveryFee: 0,
+  whatsappNumber: "08133905244",
 };

@@ -1,27 +1,65 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from "@/lib/constants";
-import { updateOrderStatus } from "@/app/admin/(panel)/orders/actions";
+import type { OrderStatus } from "@/lib/constants";
+import { cancelPendingOrder, updateOrderStatus } from "@/app/admin/(panel)/orders/actions";
 
 export function OrderStatusControl({ id, status }: { id: string; status: OrderStatus }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function fulfill() {
+    setPending(true);
+    try {
+      const result = await updateOrderStatus({ id, status: "FULFILLED" });
+      if (!result.ok) toast.error(result.error);
+      else {
+        toast.success("Order marked fulfilled.");
+        router.refresh();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function cancel() {
+    setPending(true);
+    try {
+      const result = await cancelPendingOrder({ id });
+      if (!result.ok) toast.error(result.error);
+      else {
+        toast.success("Order cancelled.");
+        router.refresh();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <select
-      aria-label="Order status"
-      className="h-11 border border-line bg-paper px-3 text-sm"
-      value={status}
-      onChange={async (event) => {
-        const next = event.target.value as OrderStatus;
-        const result = await updateOrderStatus({ id, status: next });
-        if (!result.ok) toast.error(result.error);
-        else toast.success(`Marked ${ORDER_STATUS_LABELS[next].toLowerCase()}`);
-      }}
-    >
-      {ORDER_STATUSES.map((item) => (
-        <option key={item} value={item}>
-          {ORDER_STATUS_LABELS[item]}
-        </option>
-      ))}
-    </select>
+    <div className="flex flex-wrap gap-2">
+      {status === "PAID" ? (
+        <button
+          type="button"
+          onClick={fulfill}
+          disabled={pending}
+          className="h-11 border border-ink px-4 text-sm disabled:opacity-50"
+        >
+          {pending ? "Updating…" : "Mark fulfilled"}
+        </button>
+      ) : null}
+      {status === "PENDING" || status === "AWAITING_CONFIRMATION" ? (
+        <button
+          type="button"
+          onClick={cancel}
+          disabled={pending}
+          className="h-11 border border-danger/50 px-4 text-sm text-danger disabled:opacity-50"
+        >
+          {pending ? "Updating…" : "Cancel unpaid order"}
+        </button>
+      ) : null}
+    </div>
   );
 }

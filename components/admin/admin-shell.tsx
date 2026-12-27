@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
+import { History, LayoutDashboard, LogOut, Package, Settings, ShoppingBag, Store, Users } from "lucide-react";
 import { signOutAction } from "@/app/admin/login/actions";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/audit", label: "Activity", icon: History },
   { href: "/", label: "View shop", icon: Store },
 ];
 
@@ -28,7 +29,7 @@ export function AdminShell({
     <div className="min-h-screen bg-cream text-ink md:grid md:grid-cols-[240px_1fr]">
       <aside className="border-b border-line bg-paper md:border-r md:border-b-0">
         <div className="px-5 py-6">
-          <p className="font-serif text-3xl">Ojoma</p>
+          <p className="font-serif text-3xl">Aurane</p>
           <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted">Atelier</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:flex-col md:px-3">

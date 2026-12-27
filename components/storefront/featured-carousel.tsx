@@ -32,7 +32,7 @@ export function FeaturedCarousel({ products }: { products: Slide[] }) {
         <Link href={`/product/${product.slug}`} className="relative block aspect-[3/4] overflow-hidden bg-cream-deep">
           <ProductMedia
             src={product.image}
-            alt={`${product.name} perfume, ${product.sizeMl}ml`}
+            alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 768px) 40vw, 90vw"
             priority
           />
@@ -41,7 +41,7 @@ export function FeaturedCarousel({ products }: { products: Slide[] }) {
           <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">{product.category}</p>
           <h3 className="mt-3 font-serif text-5xl md:text-6xl">{product.name}</h3>
           <p className="mt-4 text-sm text-ink-soft">
-            {product.sizeMl}ml · {formatNaira(product.price)}
+            {product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}{formatNaira(product.price)}
           </p>
           <Link
             href={`/product/${product.slug}`}

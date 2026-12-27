@@ -62,7 +62,6 @@ export function ManualOrderForm({
       <select name="paymentMethod" className="h-11 border border-line bg-paper px-3 text-sm" defaultValue="TRANSFER">
         <option value="TRANSFER">Bank transfer</option>
         <option value="PAYSTACK">Paystack</option>
-        <option value="WHATSAPP">WhatsApp</option>
       </select>
       <div className="md:col-span-2">
         <p className="mb-2 text-xs uppercase tracking-[0.16em] text-muted">Choose a perfume</p>

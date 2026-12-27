@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { listFeaturedProducts } from "@/lib/catalog";
 import { getPublicSettings } from "@/lib/settings";
 import { telHref, whatsappHref } from "@/lib/whatsapp";
+import { getSiteUrl } from "@/lib/utils";
 
 const shell = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const heroImage =
@@ -17,9 +18,31 @@ export default async function HomePage() {
     ? whatsappHref(settings.whatsappNumber, `Hello ${settings.businessName}, I would like to order.`)
     : null;
   const phone = settings.businessPhone ? telHref(settings.businessPhone) : null;
+  const localBusiness = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: settings.businessName,
+    description: settings.tagline,
+    url: getSiteUrl(),
+    email: "auraneessence@gmail.com",
+    telephone: "+2348133905244",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "3 Palm Avenue, Newton Street, Ekosodin",
+      addressLocality: "Benin City",
+      addressRegion: "Edo",
+      addressCountry: "NG",
+    },
+    areaServed: ["Lagos", "Benin City"],
+    sameAs: ["https://www.instagram.com/aurane02", "https://www.tiktok.com/@aurane1"],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }}
+      />
       <section>
         <Image
           src={heroImage}
@@ -27,7 +50,6 @@ export default async function HomePage() {
           width={1640}
           height={430}
           priority
-          unoptimized
           sizes="100vw"
           className="h-auto w-full"
         />
@@ -77,7 +99,6 @@ export default async function HomePage() {
               <ProductCard
                 key={product.id}
                 product={product}
-                whatsappNumber={settings.whatsappNumber}
                 priority={index < 2}
               />
             ))}
@@ -99,9 +120,9 @@ export default async function HomePage() {
           <div className="flex gap-4 border border-line bg-cream p-6">
             <MessageCircle className="mt-1 h-5 w-5 shrink-0 text-brass-deep" />
             <div>
-              <h2 className="font-serif text-2xl">Order on WhatsApp</h2>
+              <h2 className="font-serif text-2xl">Personal support</h2>
               <p className="mt-2 text-sm leading-6 text-ink-soft">
-                Most orders start from a phone. Message Aurane and we will reply in the chat.
+                Questions about a fragrance or delivery? Contact the atelier directly.
               </p>
             </div>
           </div>

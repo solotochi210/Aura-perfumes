@@ -90,8 +90,8 @@ async function main() {
   const hashedPassword = await bcrypt.hash(password, 12);
   await db.adminUser.upsert({
     where: { email },
-    update: { hashedPassword, name: "Ojoma Admin" },
-    create: { email, hashedPassword, name: "Ojoma Admin" },
+    update: { hashedPassword, name: "Aurane Admin" },
+    create: { email, hashedPassword, name: "Aurane Admin" },
   });
 
   await db.settings.upsert({
@@ -109,7 +109,7 @@ async function main() {
         patch.whatsappNumber = house.businessPhone;
         continue;
       }
-      patch[key] = STARTER_HOUSE[key];
+      Object.assign(patch, { [key]: STARTER_HOUSE[key] });
     }
     if (Object.keys(patch).length > 0) {
       await db.settings.update({ where: { id: "default" }, data: patch });

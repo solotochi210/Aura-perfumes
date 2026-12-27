@@ -5,14 +5,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { formatNaira } from "@/lib/money";
 import { STOCK_LABELS, type StockStatus } from "@/lib/constants";
-import { productWhatsappMessage, whatsappHref } from "@/lib/whatsapp";
 import { useCart } from "@/store/cart";
 import { ProductMedia } from "@/components/storefront/product-media";
 
-export function ProductDetail({
-  product,
-  whatsappNumber,
-}: {
+export function ProductDetail({ product }: {
   product: {
     id: string;
     slug: string;
@@ -24,7 +20,6 @@ export function ProductDetail({
     images: string[];
     stockStatus: StockStatus;
   };
-  whatsappNumber: string;
 }) {
   const [active, setActive] = useState(0);
   const addItem = useCart((state) => state.addItem);
@@ -32,15 +27,6 @@ export function ProductDetail({
   const available = product.stockStatus === "IN_STOCK";
   const images = product.images.length > 0 ? product.images : [null];
   const current = images[active] ?? null;
-  const href = whatsappHref(
-    whatsappNumber,
-    productWhatsappMessage({
-      name: product.name,
-      sizeMl: product.sizeMl,
-      price: product.price,
-    }),
-  );
-
   function add(openCart: boolean) {
     if (!available) return;
     addItem(
@@ -63,7 +49,7 @@ export function ProductDetail({
         <div className="relative aspect-[3/4] overflow-hidden bg-cream-deep">
           <ProductMedia
             src={current}
-            alt={`${product.name} perfume, ${product.sizeMl}ml`}
+            alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 1024px) 45vw, 100vw"
             priority
           />
@@ -89,7 +75,8 @@ export function ProductDetail({
         <h1 className="mt-3 font-serif text-5xl md:text-6xl">{product.name}</h1>
         <p className="mt-4 text-lg">{formatNaira(product.price)}</p>
         <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
-          {product.sizeMl}ml · {STOCK_LABELS[product.stockStatus]}
+          {product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}
+          {STOCK_LABELS[product.stockStatus]}
         </p>
         <p className="mt-8 max-w-xl text-base leading-8 text-ink-soft">{product.description}</p>
         <div className="mt-10 grid gap-3">
@@ -115,17 +102,6 @@ export function ProductDetail({
           >
             Buy now
           </button>
-          <a
-            href={href ?? "#"}
-            onClick={(event) => {
-              if (href) return;
-              event.preventDefault();
-              toast.error("WhatsApp ordering is not set up yet.");
-            }}
-            className="inline-flex h-12 items-center justify-center border border-line text-sm"
-          >
-            Order via WhatsApp
-          </a>
         </div>
       </div>
     </div>

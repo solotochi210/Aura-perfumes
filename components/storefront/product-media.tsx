@@ -22,7 +22,15 @@ export function ProductMedia({
     );
   }
 
-  const remote = src.startsWith("https://") || src.startsWith("http://");
+  let optimize = false;
+  try {
+    const url = new URL(src);
+    optimize =
+      url.protocol === "https:" &&
+      (url.hostname === "res.cloudinary.com" || url.hostname === "dodptt9f4zk9h.cloudfront.net");
+  } catch {
+    optimize = false;
+  }
 
   return (
     <Image
@@ -31,7 +39,7 @@ export function ProductMedia({
       fill
       priority={priority}
       sizes={sizes}
-      unoptimized={remote}
+      unoptimized={!optimize}
       className={zoom ? "object-cover transition duration-700 ease-out group-hover:scale-[1.04]" : "object-cover"}
     />
   );

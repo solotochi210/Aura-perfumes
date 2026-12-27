@@ -24,16 +24,21 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
               </Link>
             </li>
             <li>
-              <Link href="/#contact" className="inline-flex min-h-11 items-center hover:text-brass">
+              <Link href="/contact" className="inline-flex min-h-11 items-center hover:text-brass">
                 Contact
               </Link>
             </li>
+            <li><Link href="/delivery" className="hover:text-brass">Delivery</Link></li>
+            <li><Link href="/returns" className="hover:text-brass">Returns and refunds</Link></li>
+            <li><Link href="/privacy" className="hover:text-brass">Privacy</Link></li>
+            <li><Link href="/terms" className="hover:text-brass">Terms of sale</Link></li>
           </ul>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-brass">Atelier</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-brass">Locations and contact</p>
           <ul className="mt-4 space-y-2 text-sm text-cream/80">
-            {settings.businessAddress ? <li>{settings.businessAddress}</li> : null}
+            <li>Lagos</li>
+            <li>Benin City: 3 Palm Avenue, Newton Street, Ekosodin, Edo.</li>
             {settings.businessEmail ? (
               <li>
                 <a href={`mailto:${settings.businessEmail}`} className="hover:text-cream">
@@ -59,7 +64,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-5 text-center text-[11px] uppercase tracking-[0.18em] text-cream/50">
-        {settings.businessName} · Benin City
+        {settings.businessName} · Lagos · Benin City
       </div>
     </footer>
   );

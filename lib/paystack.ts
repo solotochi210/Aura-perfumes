@@ -15,6 +15,8 @@ type PaystackVerify = {
     status: string;
     amount: number;
     reference: string;
+    currency: string;
+    id: number;
   };
 };
 
@@ -26,10 +28,10 @@ function secret() {
 
 export function verifyPaystackSignature(rawBody: string, signature: string | null) {
   const key = process.env.PAYSTACK_SECRET_KEY;
-  if (!key || !signature) return false;
+  if (!key || !signature || !/^[a-f0-9]{128}$/i.test(signature)) return false;
   const hash = createHmac("sha512", key).update(rawBody).digest("hex");
-  const left = Buffer.from(hash);
-  const right = Buffer.from(signature);
+  const left = Buffer.from(hash, "hex");
+  const right = Buffer.from(signature, "hex");
   if (left.length !== right.length) return false;
   return timingSafeEqual(left, right);
 }
@@ -41,6 +43,9 @@ export async function initializePaystack(input: {
   callbackUrl: string;
   orderId: string;
 }) {
+  if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {
+    throw new Error("Payment amount must be a positive integer in kobo.");
+  }
   const response = await fetch("https://api.paystack.co/transaction/initialize", {
     method: "POST",
     headers: {
@@ -54,11 +59,33 @@ export async function initializePaystack(input: {
       callback_url: input.callbackUrl,
       metadata: { orderId: input.orderId },
     }),
+    signal: AbortSignal.timeout(10_000),
   });
 
-  const payload = (await response.json()) as PaystackInit;
-  if (!response.ok || !payload.status || !payload.data?.authorization_url) {
-    throw new Error(payload.message || "Paystack could not start this payment.");
+  let payload: PaystackInit;
+  try {
+    payload = (await response.json()) as PaystackInit;
+  } catch {
+    throw new Error("Paystack returned an invalid initialization response.");
+  }
+  let authorizationUrl: URL | null = null;
+  try {
+    authorizationUrl = payload.data?.authorization_url
+      ? new URL(payload.data.authorization_url)
+      : null;
+  } catch {
+    authorizationUrl = null;
+  }
+  if (
+    !response.ok ||
+    !payload.status ||
+    !payload.data?.reference ||
+    payload.data.reference !== input.reference ||
+    !authorizationUrl ||
+    authorizationUrl.protocol !== "https:" ||
+    authorizationUrl.hostname !== "checkout.paystack.com"
+  ) {
+    throw new Error("Paystack could not start this payment.");
   }
   return payload.data;
 }
@@ -69,10 +96,24 @@ export async function verifyPaystackTransaction(reference: string) {
     {
       headers: { Authorization: `Bearer ${secret()}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     },
   );
   if (!response.ok) return null;
-  const payload = (await response.json()) as PaystackVerify;
-  if (!payload.status || !payload.data) return null;
+  let payload: PaystackVerify;
+  try {
+    payload = (await response.json()) as PaystackVerify;
+  } catch {
+    return null;
+  }
+  if (
+    !payload.status ||
+    !payload.data ||
+    typeof payload.data.status !== "string" ||
+    !Number.isSafeInteger(payload.data.amount) ||
+    typeof payload.data.reference !== "string" ||
+    typeof payload.data.currency !== "string" ||
+    !Number.isSafeInteger(payload.data.id)
+  ) return null;
   return payload.data;
 }

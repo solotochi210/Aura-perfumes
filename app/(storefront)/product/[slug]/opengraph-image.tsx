@@ -11,16 +11,16 @@ export default async function ProductOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  let name = "Ojoma";
+  let name = "Aurane";
   let detail = "Perfume";
   try {
     const product = await getProductBySlug(slug);
     if (product) {
       name = product.name;
-      detail = `${product.sizeMl}ml · ${product.category}`;
+      detail = `${product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}${product.category}`;
     }
-  } catch {
-    name = "Ojoma";
+  } catch (error) {
+    console.error("Product Open Graph image could not load product details", error);
   }
 
   return new ImageResponse(
@@ -37,7 +37,7 @@ export default async function ProductOpenGraphImage({
           padding: "72px",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: 8, color: "#a68456" }}>OJOMA</div>
+        <div style={{ fontSize: 22, letterSpacing: 8, color: "#a68456" }}>AURANE</div>
         <div style={{ marginTop: 20, fontSize: 80, lineHeight: 0.95 }}>{name}</div>
         <div style={{ marginTop: 16, fontSize: 28 }}>{detail}</div>
       </div>

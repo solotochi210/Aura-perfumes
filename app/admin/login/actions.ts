@@ -3,14 +3,12 @@
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/lib/auth";
 import { actionError, isNextRedirect } from "@/lib/errors";
-import { assertLoginAllowed, getRequestIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations/auth";
 
 export async function loginAction(input: unknown) {
   try {
     const parsed = loginSchema.parse(input);
     const email = parsed.email.toLowerCase();
-    await assertLoginAllowed(email, await getRequestIp());
     await signIn("credentials", {
       email,
       password: parsed.password,

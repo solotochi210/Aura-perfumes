@@ -18,11 +18,12 @@ export async function generateMetadata({
   return {
     title: product.name,
     description,
+    alternates: { canonical: `${getSiteUrl()}/product/${product.slug}` },
     openGraph: {
       title: `${product.name} · Aurane`,
       description,
       images: product.images[0]
-        ? [{ url: product.images[0], alt: `${product.name} perfume, ${product.sizeMl}ml` }]
+        ? [{ url: product.images[0], alt: `${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}` }]
         : undefined,
     },
   };
@@ -59,7 +60,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <ProductDetail
-        whatsappNumber={settings.whatsappNumber}
         product={{
           id: product.id,
           slug: product.slug,

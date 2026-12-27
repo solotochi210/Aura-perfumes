@@ -16,8 +16,10 @@ enum StockStatus {
 
 enum OrderStatus {
   PENDING
+  AWAITING_CONFIRMATION
   PAID
   FULFILLED
+  TRANSFER_REJECTED
   CANCELLED
 }
 
@@ -25,6 +27,19 @@ enum PaymentMethod {
   PAYSTACK
   TRANSFER
   WHATSAPP
+}
+
+enum PaymentAttemptStatus {
+  INITIALIZING
+  PENDING
+  SUCCESS
+  FAILED
+  REFUND_REQUIRED
+}
+
+enum PaymentReceiptStatus {
+  APPLIED
+  REFUND_REQUIRED
 }
 
 enum OrderChannel {
@@ -40,29 +55,32 @@ enum DocumentKind {
 }
 
 model Product {
-  id          String      @id @default(cuid())
+  id          String           @id @default(cuid())
   name        String
   description String
   price       Int
   costPrice   Int
-  stockStatus StockStatus @default(IN_STOCK)
+  stockStatus StockStatus      @default(IN_STOCK)
   images      String[]
   category    String
-  slug        String      @unique
+  slug        String           @unique
   sizeMl      Int
-  color       String      @default("")
-  texture     String      @default("")
-  stockQty    Int         @default(10)
-  featured    Boolean     @default(false)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  color       String           @default("")
+  texture     String           @default("")
+  stockQty    Int              @default(10)
+  featured    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   orderItems  OrderItem[]
   history     ProductHistory[]
 
   @@index([slug])
   @@index([stockStatus])
+  @@index([stockStatus, stockQty])
   @@index([createdAt])
   @@index([category])
+  @@index([category, price])
+  @@index([price])
 }
 
 model ProductHistory {
@@ -76,24 +94,69 @@ model ProductHistory {
 }
 
 model Order {
-  id            String        @id @default(cuid())
-  publicRef     String        @unique
-  customerName  String
-  customerPhone String
-  customerEmail String
-  totalAmount   Int
-  status        OrderStatus   @default(PENDING)
-  paymentMethod PaymentMethod
-  channel       OrderChannel  @default(WEBSITE)
-  paystackRef   String?       @unique
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  items         OrderItem[]
-  invoices      Invoice[]
+  id               String           @id @default(cuid())
+  publicRef        String           @unique
+  customerName     String
+  customerPhone    String
+  customerEmail    String
+  totalAmount      Int
+  status           OrderStatus      @default(PENDING)
+  paymentMethod    PaymentMethod
+  channel          OrderChannel     @default(WEBSITE)
+  paystackRef      String?          @unique
+  deliveryAddress  String           @default("")
+  deliveryFee      Int              @default(0)
+  giftCardDiscount Int              @default(0)
+  giftCardId       String?
+  checkoutKey      String?          @unique
+  refundRequired   Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  items            OrderItem[]
+  invoices         Invoice[]
+  paymentAttempts  PaymentAttempt[]
+  paymentReceipts  PaymentReceipt[]
+  giftCard         GiftCard?        @relation(fields: [giftCardId], references: [id], onDelete: SetNull)
 
   @@index([status])
+  @@index([status, createdAt])
+  @@index([refundRequired, createdAt])
   @@index([createdAt])
   @@index([customerPhone])
+}
+
+model PaymentAttempt {
+  id               String               @id @default(cuid())
+  orderId          String
+  reference        String               @unique
+  idempotencyKey   String               @unique
+  amount           Int
+  currency         String               @default("NGN")
+  status           PaymentAttemptStatus @default(INITIALIZING)
+  authorizationUrl String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  verifiedAt       DateTime?
+  order            Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  receipts         PaymentReceipt[]
+
+  @@index([orderId, status, createdAt])
+}
+
+model PaymentReceipt {
+  id                    String               @id @default(cuid())
+  orderId               String
+  attemptId             String?
+  providerTransactionId String               @unique
+  reference             String
+  amount                Int
+  currency              String
+  status                PaymentReceiptStatus @default(APPLIED)
+  receivedAt            DateTime             @default(now())
+  order                 Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  attempt               PaymentAttempt?      @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, status, receivedAt])
 }
 
 model OrderItem {
@@ -147,6 +210,7 @@ model GiftCard {
   initial   Int
   note      String   @default("")
   createdAt DateTime @default(now())
+  orders    Order[]
 }
 
 model Campaign {
@@ -160,23 +224,39 @@ model Campaign {
 }
 
 model AdminUser {
-  id             String   @id @default(cuid())
-  email          String   @unique
+  id             String          @id @default(cuid())
+  email          String          @unique
   hashedPassword String
   name           String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime        @default(now())
+  auditLogs      AdminAuditLog[]
+}
+
+model AdminAuditLog {
+  id        String    @id @default(cuid())
+  adminId   String
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId, createdAt])
+  @@index([entity, entityId, createdAt])
 }
 
 model Settings {
   id              String   @id @default("default")
-  businessName    String   @default("Ojoma")
-  tagline         String   @default("Perfumes composed for quiet luxury")
+  businessName    String   @default("Aurane")
+  tagline         String   @default("Giving you compliments in a bottle")
   businessEmail   String   @default("")
   businessPhone   String   @default("")
   businessAddress String   @default("")
   bankName        String   @default("")
   accountName     String   @default("")
   accountNumber   String   @default("")
+  deliveryFee     Int      @default(0)
   whatsappNumber  String   @default("")
   updatedAt       DateTime @updatedAt
 }

@@ -55,28 +55,43 @@ export async function searchProducts(query: ShopQuery) {
       ? { price: "asc" }
       : query.sort === "price-desc"
         ? { price: "desc" }
-        : [{ category: "asc" }, { name: "asc" }];
+        : query.sort === "newest"
+          ? { createdAt: "desc" }
+          : [{ category: "asc" }, { name: "asc" }];
 
-  return withDatabase([], () => db.product.findMany({
-    where: {
-      name: { notIn: retiredSampleNames },
-      ...(query.q
-        ? {
-            OR: [
-              { name: { contains: query.q, mode: "insensitive" } },
-              { description: { contains: query.q, mode: "insensitive" } },
-              { category: { contains: query.q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-      ...(query.category ? { category: query.category } : {}),
-      ...(query.size ? { sizeMl: query.size } : {}),
-      ...(query.min !== undefined || query.max !== undefined ? { price } : {}),
+  const where: Prisma.ProductWhereInput = {
+    name: { notIn: retiredSampleNames },
+    ...(query.q
+      ? {
+          OR: [
+            { name: { contains: query.q, mode: "insensitive" } },
+            { description: { contains: query.q, mode: "insensitive" } },
+            { category: { contains: query.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+    ...(query.category ? { category: query.category } : {}),
+    ...(query.size ? { sizeMl: query.size } : {}),
+    ...(query.min !== undefined || query.max !== undefined ? { price } : {}),
+  };
+  const pageSize = 24;
+
+  return withDatabase(
+    { items: [] as PublicProduct[], totalCount: 0, page: 1, pageCount: 0 },
+    async () => {
+      const totalCount = await db.product.count({ where });
+      const pageCount = Math.ceil(totalCount / pageSize);
+      const page = Math.min(query.page ?? 1, Math.max(pageCount, 1));
+      const items = await db.product.findMany({
+        where,
+        select: publicProductSelect,
+        orderBy,
+        take: pageSize,
+        skip: (page - 1) * pageSize,
+      });
+      return { items, totalCount, page, pageCount };
     },
-    select: publicProductSelect,
-    orderBy,
-    take: 200,
-  }));
+  );
 }
 
 export async function getProductBySlug(slug: string) {

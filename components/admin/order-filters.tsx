@@ -9,6 +9,7 @@ export function OrderFilters() {
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
+    next.delete("page");
     if (value) next.set(key, value);
     else next.delete(key);
     const query = next.toString();
@@ -16,7 +17,7 @@ export function OrderFilters() {
   }
 
   return (
-    <div className="mb-6 grid gap-3 sm:grid-cols-3">
+    <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label>
         <span className="text-[11px] uppercase tracking-[0.16em] text-muted">Status</span>
         <select
@@ -49,6 +50,14 @@ export function OrderFilters() {
           value={params.get("to") ?? ""}
           onChange={(event) => update("to", event.target.value)}
         />
+      </label>
+      <label className="flex items-end gap-2 pb-3 text-sm">
+        <input
+          type="checkbox"
+          checked={params.get("refund") === "1"}
+          onChange={(event) => update("refund", event.target.checked ? "1" : "")}
+        />
+        <span>Refund review only</span>
       </label>
     </div>
   );

@@ -18,10 +18,10 @@ export default function OpenGraphImage() {
           padding: "72px",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: 8, color: "#8a6a3d" }}>LAGOS PERFUME HOUSE</div>
+        <div style={{ fontSize: 22, letterSpacing: 8, color: "#8a6a3d" }}>LAGOS · BENIN CITY</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 92, lineHeight: 0.95 }}>Ojoma</div>
-          <div style={{ marginTop: 16, fontSize: 28 }}>Scent, composed in quiet.</div>
+          <div style={{ fontSize: 92, lineHeight: 0.95 }}>Aurane</div>
+          <div style={{ marginTop: 16, fontSize: 28 }}>Giving you compliments in a bottle.</div>
         </div>
       </div>
     ),

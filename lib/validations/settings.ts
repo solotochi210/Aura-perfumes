@@ -9,6 +9,7 @@ export const settingsSchema = z.object({
   bankName: z.string().trim().max(80),
   accountName: z.string().trim().max(80),
   accountNumber: z.string().trim().max(20),
+  deliveryFee: z.number().int().min(0).max(2_000_000_000),
   whatsappNumber: z.string().trim().max(20),
 });
 

@@ -31,7 +31,7 @@ export function CartLines() {
           <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-cream-deep">
             <ProductMedia
               src={item.image}
-              alt={`${item.name} perfume, ${item.sizeMl}ml`}
+              alt={`${item.name} perfume${item.sizeMl > 0 ? `, ${item.sizeMl}ml` : ""}`}
               sizes="80px"
             />
           </div>
@@ -41,7 +41,9 @@ export function CartLines() {
                 <Link href={`/product/${item.slug}`} className="font-serif text-xl">
                   {item.name}
                 </Link>
-                <p className="text-xs uppercase tracking-[0.16em] text-muted">{item.sizeMl}ml</p>
+                {item.sizeMl > 0 ? (
+                  <p className="text-xs uppercase tracking-[0.16em] text-muted">{item.sizeMl}ml</p>
+                ) : null}
               </div>
               <p className="text-sm">{formatNaira(item.price * item.quantity)}</p>
             </div>

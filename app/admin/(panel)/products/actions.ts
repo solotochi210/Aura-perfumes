@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
+import { writeAdminAudit } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { nairaToKobo } from "@/lib/money";
@@ -21,7 +22,7 @@ function refreshCatalogue(slug?: string) {
 }
 
 export async function createProduct(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = productFormSchema.parse(input);
     await db.$transaction(async (tx) => {
@@ -32,7 +33,7 @@ export async function createProduct(input: unknown): Promise<ActionResult> {
         suffix += 1;
         slug = `${base}-${suffix}`;
       }
-      await tx.product.create({
+      const product = await tx.product.create({
         data: {
           name: data.name,
           description: data.description,
@@ -54,6 +55,13 @@ export async function createProduct(input: unknown): Promise<ActionResult> {
           },
         },
       });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "PRODUCT_CREATED",
+        entity: "Product",
+        entityId: product.id,
+        details: { slug, stockQty: data.stockQty },
+      });
     });
     refreshCatalogue();
     return { ok: true };
@@ -63,7 +71,7 @@ export async function createProduct(input: unknown): Promise<ActionResult> {
 }
 
 export async function updateProduct(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = productEditSchema.parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
@@ -91,6 +99,13 @@ export async function updateProduct(input: unknown): Promise<ActionResult> {
           },
         },
       });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "PRODUCT_UPDATED",
+        entity: "Product",
+        entityId: data.id,
+        details: { stockQty: data.stockQty, priceNaira: data.priceNaira },
+      });
     });
     refreshCatalogue(current.slug);
     return { ok: true };
@@ -100,7 +115,7 @@ export async function updateProduct(input: unknown): Promise<ActionResult> {
 }
 
 export async function updateProductImages(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = productEditSchema.pick({ id: true, images: true }).parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
@@ -109,6 +124,12 @@ export async function updateProductImages(input: unknown): Promise<ActionResult>
       await tx.product.update({
         where: { id: data.id },
         data: { images: data.images },
+      });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "PRODUCT_IMAGES_UPDATED",
+        entity: "Product",
+        entityId: data.id,
       });
     });
     refreshCatalogue(current.slug);
@@ -119,7 +140,7 @@ export async function updateProductImages(input: unknown): Promise<ActionResult>
 }
 
 export async function updateProductInline(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = inlineProductSchema.parse(input);
     const current = await db.product.findUnique({ where: { id: data.id } });
@@ -136,6 +157,13 @@ export async function updateProductInline(input: unknown): Promise<ActionResult>
           ...(data.featured !== undefined ? { featured: data.featured } : {}),
         },
       });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "PRODUCT_QUICK_EDITED",
+        entity: "Product",
+        entityId: data.id,
+        details: { fields: Object.keys(data).filter((key) => key !== "id") },
+      });
     });
     refreshCatalogue(current.slug);
     return { ok: true };
@@ -145,12 +173,19 @@ export async function updateProductInline(input: unknown): Promise<ActionResult>
 }
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const current = await db.product.findUnique({ where: { id } });
     if (!current) return { ok: false, error: "That perfume no longer exists." };
     await db.$transaction(async (tx) => {
       await tx.product.delete({ where: { id } });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "PRODUCT_DELETED",
+        entity: "Product",
+        entityId: id,
+        details: { slug: current.slug },
+      });
     });
     refreshCatalogue(current.slug);
     return { ok: true };

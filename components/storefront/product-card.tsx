@@ -7,14 +7,12 @@ import { PurchaseButtons } from "@/components/storefront/purchase-buttons";
 
 export function ProductCard({
   product,
-  whatsappNumber,
   priority = false,
 }: {
   product: PublicProduct;
-  whatsappNumber: string;
   priority?: boolean;
 }) {
-  const alt = `${product.name} perfume, ${product.sizeMl}ml`;
+  const alt = `${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`;
   const status = product.stockStatus as StockStatus;
 
   return (
@@ -42,7 +40,6 @@ export function ProductCard({
         </div>
         <div className="mt-auto pt-4">
           <PurchaseButtons
-            whatsappNumber={whatsappNumber}
             product={{
               id: product.id,
               slug: product.slug,

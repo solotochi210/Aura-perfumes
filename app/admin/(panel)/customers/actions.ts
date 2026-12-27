@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { writeAdminAudit } from "@/lib/admin-audit";
 import { listCustomers } from "@/lib/analytics";
 import { db } from "@/lib/db";
 import { sendMarketingEmail, sendOrderMailSafely } from "@/lib/email";
@@ -10,17 +11,26 @@ import { requireAdmin } from "@/lib/require-admin";
 import { campaignSchema, giftCardSchema } from "@/lib/validations/order";
 
 export async function createGiftCard(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = giftCardSchema.parse(input);
     const amount = nairaToKobo(data.amountNaira);
-    await db.giftCard.create({
-      data: {
-        code: data.code.toUpperCase(),
-        balance: amount,
-        initial: amount,
-        note: data.note ?? "",
-      },
+    await db.$transaction(async (tx) => {
+      const card = await tx.giftCard.create({
+        data: {
+          code: data.code.toUpperCase(),
+          balance: amount,
+          initial: amount,
+          note: data.note ?? "",
+        },
+      });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "GIFT_CARD_CREATED",
+        entity: "GiftCard",
+        entityId: card.id,
+        details: { initialAmount: amount },
+      });
     });
     revalidatePath("/admin/customers");
     return { ok: true };
@@ -30,7 +40,7 @@ export async function createGiftCard(input: unknown): Promise<ActionResult> {
 }
 
 export async function sendCampaign(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = campaignSchema.parse(input);
     const customers = await listCustomers();
@@ -52,14 +62,23 @@ export async function sendCampaign(input: unknown): Promise<ActionResult> {
       const apiKey = process.env.TERMII_API_KEY;
       const sender = process.env.TERMII_SENDER_ID;
       if (!apiKey || !sender) {
-        await db.campaign.create({
-          data: {
-            channel: "SMS",
-            segment: data.segment,
-            subject: data.subject,
-            message: data.message,
-            recipientCount: phones.length,
-          },
+        await db.$transaction(async (tx) => {
+          const campaign = await tx.campaign.create({
+            data: {
+              channel: "SMS",
+              segment: data.segment,
+              subject: data.subject,
+              message: data.message,
+              recipientCount: phones.length,
+            },
+          });
+          await writeAdminAudit(tx, {
+            adminId: session.user.id,
+            action: "CAMPAIGN_SAVED",
+            entity: "Campaign",
+            entityId: campaign.id,
+            details: { channel: "SMS", recipientCount: phones.length },
+          });
         });
         revalidatePath("/admin/customers");
         return {
@@ -84,14 +103,23 @@ export async function sendCampaign(input: unknown): Promise<ActionResult> {
       }
     }
 
-    await db.campaign.create({
-      data: {
-        channel: data.channel,
-        segment: data.segment,
-        subject: data.subject,
-        message: data.message,
-        recipientCount: sent,
-      },
+    await db.$transaction(async (tx) => {
+      const campaign = await tx.campaign.create({
+        data: {
+          channel: data.channel,
+          segment: data.segment,
+          subject: data.subject,
+          message: data.message,
+          recipientCount: sent,
+        },
+      });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "CAMPAIGN_SENT",
+        entity: "Campaign",
+        entityId: campaign.id,
+        details: { channel: data.channel, recipientCount: sent },
+      });
     });
     revalidatePath("/admin/customers");
     return { ok: true };

@@ -9,8 +9,11 @@ export const checkoutSchema = z.object({
     .max(20)
     .refine((value) => value.replace(/\D/g, "").length >= 8, "Enter a valid phone number."),
   customerEmail: z.email("Enter a valid email address."),
-  paymentMethod: z.enum(["PAYSTACK", "TRANSFER", "WHATSAPP"]),
+  deliveryAddress: z.string().trim().min(8, "Enter your delivery address.").max(300),
+  paymentMethod: z.enum(["PAYSTACK", "TRANSFER"]),
   giftCardCode: z.string().trim().max(40).optional(),
+  checkoutKey: z.uuid(),
+  quotedTotal: z.number().int().nonnegative().max(2_000_000_000),
   items: z
     .array(
       z.object({
@@ -23,3 +26,10 @@ export const checkoutSchema = z.object({
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+export const checkoutQuoteSchema = checkoutSchema.pick({
+  giftCardCode: true,
+  items: true,
+});
+
+export type CheckoutQuoteInput = z.infer<typeof checkoutQuoteSchema>;

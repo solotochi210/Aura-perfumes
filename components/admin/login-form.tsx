@@ -23,7 +23,7 @@ export function LoginForm() {
     <form onSubmit={form.handleSubmit(onSubmit)} className="w-full max-w-sm space-y-5">
       <div>
         <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Atelier</p>
-        <h1 className="mt-3 font-serif text-5xl">Ojoma</h1>
+        <h1 className="mt-3 font-serif text-5xl">Aurane</h1>
       </div>
       <div>
         <Label htmlFor="email">Email</Label>

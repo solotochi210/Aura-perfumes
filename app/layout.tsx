@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Aurane",
   },
   description: "Aurane. Giving you compliments in a bottle.",
+  alternates: { canonical: getSiteUrl() },
   openGraph: {
     type: "website",
     siteName: "Aurane",

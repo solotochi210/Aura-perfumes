@@ -12,7 +12,15 @@ export async function getDashboardMetrics() {
   const startOfWindow = new Date(now.getFullYear(), now.getMonth() - 11, 1);
   const paid = ["PAID", "FULFILLED"] as const;
 
-  const [monthOrders, windowOrders, customerRows, visitorsThisMonth, paidThisMonth, recent] =
+  const [
+    monthOrders,
+    windowOrders,
+    customerRows,
+    visitorsThisMonth,
+    paidThisMonth,
+    refundReviewCount,
+    recent,
+  ] =
     await Promise.all([
       db.order.findMany({
         where: { status: { in: [...paid] }, createdAt: { gte: startOfMonth } },
@@ -31,6 +39,7 @@ export async function getDashboardMetrics() {
       db.order.count({
         where: { status: { in: [...paid] }, createdAt: { gte: startOfMonth } },
       }),
+      db.order.count({ where: { refundRequired: true } }),
       db.order.findMany({
         orderBy: { createdAt: "desc" },
         take: 6,
@@ -41,6 +50,7 @@ export async function getDashboardMetrics() {
           totalAmount: true,
           status: true,
           paymentMethod: true,
+          refundRequired: true,
           createdAt: true,
         },
       }),
@@ -95,6 +105,7 @@ export async function getDashboardMetrics() {
     uniqueCustomers: customerRows.length,
     visitorsThisMonth,
     conversionRate,
+    refundReviewCount,
     trend,
     recent,
   };

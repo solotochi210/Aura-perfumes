@@ -20,6 +20,15 @@ function clean(value: string | string[] | undefined) {
   return raw?.trim() || undefined;
 }
 
+function parseDate(value: string | undefined, endOfDay = false) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day, ...(endOfDay ? [23, 59, 59, 999] : [0, 0, 0, 0]));
+  return date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day
+    ? undefined
+    : date;
+}
+
 export default async function OrdersPage({
   searchParams,
 }: {
@@ -29,21 +38,39 @@ export default async function OrdersPage({
   const status = clean(params.status);
   const from = clean(params.from);
   const to = clean(params.to);
-  const allowed = ["PENDING", "PAID", "FULFILLED", "CANCELLED"] as const;
+  const refundOnly = clean(params.refund) === "1";
+  const requestedPage = Number(clean(params.page) ?? "1");
+  const pageSize = 50;
+  const allowed = [
+    "PENDING",
+    "AWAITING_CONFIRMATION",
+    "PAID",
+    "FULFILLED",
+    "TRANSFER_REJECTED",
+    "CANCELLED",
+  ] as const;
   const statusFilter = allowed.find((item) => item === status);
 
   const createdAt: { gte?: Date; lte?: Date } = {};
-  if (from) createdAt.gte = new Date(`${from}T00:00:00`);
-  if (to) createdAt.lte = new Date(`${to}T23:59:59`);
+  const startDate = parseDate(from);
+  const endDate = parseDate(to, true);
+  if (startDate) createdAt.gte = startDate;
+  if (endDate) createdAt.lte = endDate;
+  const where = {
+    ...(statusFilter ? { status: statusFilter } : {}),
+    ...(startDate || endDate ? { createdAt } : {}),
+    ...(refundOnly ? { refundRequired: true } : {}),
+  };
+  const totalCount = await db.order.count({ where });
+  const pageCount = Math.ceil(totalCount / pageSize);
+  const page = Math.min(Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1, Math.max(pageCount, 1));
 
   const [orders, products] = await Promise.all([
     db.order.findMany({
-      where: {
-        ...(statusFilter ? { status: statusFilter } : {}),
-        ...(from || to ? { createdAt } : {}),
-      },
+      where,
       orderBy: { createdAt: "desc" },
-      take: 200,
+      take: pageSize,
+      skip: (page - 1) * pageSize,
     }),
     db.product.findMany({
       where: { stockStatus: { not: "SOLD" }, stockQty: { gt: 0 } },
@@ -62,6 +89,7 @@ export default async function OrdersPage({
         <OrderFilters />
       </Suspense>
       <ManualOrderForm products={products} />
+      <p className="mb-4 text-xs text-muted">{totalCount} matching orders</p>
       {orders.length === 0 ? (
         <p className="border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
           No orders in this view.
@@ -96,6 +124,9 @@ export default async function OrdersPage({
                 <TableCell className="text-xs uppercase tracking-[0.12em]">{order.channel}</TableCell>
                 <TableCell>
                   <Badge>{ORDER_STATUS_LABELS[order.status as OrderStatus]}</Badge>
+                  {order.refundRequired ? (
+                    <span className="ml-2 text-xs font-medium text-danger">Refund review</span>
+                  ) : null}
                 </TableCell>
                 <TableCell>{formatDate(order.createdAt)}</TableCell>
               </TableRow>
@@ -103,6 +134,37 @@ export default async function OrdersPage({
           </TableBody>
         </Table>
       )}
+      {pageCount > 1 ? (
+        <nav aria-label="Order pages" className="mt-8 flex items-center justify-center gap-5 text-sm">
+          {page > 1 ? (
+            <Link href={orderPageHref(page - 1, statusFilter, from, to, refundOnly)} className="inline-flex min-h-11 items-center underline">
+              Previous
+            </Link>
+          ) : <span className="text-muted">Previous</span>}
+          <span className="text-muted">Page {page} of {pageCount}</span>
+          {page < pageCount ? (
+            <Link href={orderPageHref(page + 1, statusFilter, from, to, refundOnly)} className="inline-flex min-h-11 items-center underline">
+              Next
+            </Link>
+          ) : <span className="text-muted">Next</span>}
+        </nav>
+      ) : null}
     </div>
   );
+}
+
+function orderPageHref(
+  page: number,
+  status: OrderStatus | undefined,
+  from: string | undefined,
+  to: string | undefined,
+  refundOnly: boolean,
+) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  if (refundOnly) params.set("refund", "1");
+  params.set("page", String(page));
+  return `/admin/orders?${params.toString()}`;
 }

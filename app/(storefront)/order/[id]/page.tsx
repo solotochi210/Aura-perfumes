@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { TransferPaymentReport } from "@/components/storefront/transfer-payment-report";
+import { OrderPaidCleanup } from "@/components/storefront/order-paid-cleanup";
 import { ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
 import { formatDateTime, formatNaira } from "@/lib/money";
-import { getPublicOrder, markOrderPaid } from "@/lib/orders";
+import { failPaystackByReference, getPublicOrder, markPaidByReference } from "@/lib/orders";
 import { verifyPaystackTransaction } from "@/lib/paystack";
 import { getPublicSettings } from "@/lib/settings";
-import { orderWhatsappMessage, whatsappHref } from "@/lib/whatsapp";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Order",
@@ -16,51 +18,78 @@ export const metadata: Metadata = {
 
 const tone: Record<OrderStatus, "warning" | "success" | "default" | "danger"> = {
   PENDING: "warning",
+  AWAITING_CONFIRMATION: "warning",
   PAID: "success",
   FULFILLED: "success",
+  TRANSFER_REJECTED: "danger",
   CANCELLED: "danger",
 };
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [loaded, settings] = await Promise.all([getPublicOrder(id), getPublicSettings()]);
-  let order = loaded;
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ id }, query, settings] = await Promise.all([params, searchParams, getPublicSettings()]);
+  let order = await getPublicOrder(id);
   if (!order) notFound();
 
-  if (order.status === "PENDING" && order.paymentMethod === "PAYSTACK" && order.paystackRef) {
+  const callbackReference = Array.isArray(query.reference) ? query.reference[0] : query.reference;
+  if (
+    order.status === "PENDING" &&
+    order.paymentMethod === "PAYSTACK" &&
+    order.paystackRef &&
+    callbackReference === order.paystackRef
+  ) {
     try {
       const verified = await verifyPaystackTransaction(order.paystackRef);
-      if (verified?.status === "success" && verified.amount === order.totalAmount) {
-        await markOrderPaid(order.id);
+      if (
+        verified?.reference === order.paystackRef &&
+        verified.status === "success" &&
+        Number.isSafeInteger(verified.id) &&
+        verified.id > 0
+      ) {
+        await markPaidByReference(
+          verified.reference,
+          verified.amount,
+          verified.currency,
+          String(verified.id),
+        );
+        order = (await getPublicOrder(id)) ?? order;
+      } else if (
+        verified?.reference === order.paystackRef &&
+        (verified.status === "failed" || verified.status === "abandoned")
+      ) {
+        await failPaystackByReference(order.paystackRef);
         order = (await getPublicOrder(id)) ?? order;
       }
     } catch (error) {
-      console.error("Paystack verify skipped", error);
+      console.error("Paystack callback verification failed", error);
     }
   }
 
-  const chat = whatsappHref(
+  const support = whatsappHref(
     settings.whatsappNumber,
-    orderWhatsappMessage({
-      businessName: settings.businessName,
-      customerName: order.customerName,
-      customerPhone: order.customerPhone,
-      publicRef: order.publicRef,
-      totalAmount: order.totalAmount,
-      items: order.items,
-    }),
+    `Hello ${settings.businessName}, I need help with order ${order.publicRef}.`,
   );
   const nextStep =
-    order.paymentMethod === "TRANSFER" && order.status === "PENDING"
-      ? "We have your transfer notice. A receipt email arrives once the atelier confirms payment."
-      : order.paymentMethod === "WHATSAPP"
-        ? "Your order is saved. Continue on WhatsApp below — the atelier will reply in that chat."
-        : order.status === "PAID" || order.status === "FULFILLED"
-          ? "Payment is confirmed. Your order is ready for the atelier."
-          : "We are waiting for payment confirmation.";
+    order.status === "PENDING" && order.paymentMethod === "TRANSFER"
+      ? "Send the exact amount to the account below. Then use “I have paid” so the atelier can check the bank account."
+      : order.status === "AWAITING_CONFIRMATION"
+        ? "Your transfer notice has been received. The atelier will confirm it after checking the bank account."
+        : order.status === "TRANSFER_REJECTED"
+          ? "The transfer could not be confirmed. Contact us before placing another order."
+          : order.status === "PAID" || order.status === "FULFILLED"
+            ? "Payment is confirmed. Your order is ready for the atelier."
+            : order.status === "CANCELLED"
+              ? "This order is cancelled and will not be fulfilled."
+              : "We are waiting for payment confirmation.";
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
+      {order.status === "PAID" || order.status === "FULFILLED" ? <OrderPaidCleanup /> : null}
       <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Order {order.publicRef}</p>
       <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customerName}.</h1>
       <div className="mt-6 flex flex-wrap gap-2">
@@ -69,36 +98,60 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </div>
       <p className="mt-6 text-sm leading-7 text-ink-soft">{nextStep}</p>
       <p className="mt-2 text-xs text-muted">{formatDateTime(order.createdAt)}</p>
+      {order.refundRequired ? (
+        <p role="alert" className="mt-5 border border-danger/30 bg-danger/5 p-4 text-sm leading-6 text-danger">
+          An additional or mismatched payment was detected. This order is flagged for refund review and will not be fulfilled more than once.
+        </p>
+      ) : null}
       <ul className="mt-10 space-y-4 border-t border-line pt-6 text-sm">
-        {order.items.map((item) => (
-          <li key={`${item.name}-${item.sizeMl}`} className="flex justify-between gap-4">
+        {order.items.map((item, index) => (
+          <li key={`${item.name}-${index}`} className="flex justify-between gap-4">
             <span>
-              {item.name} · {item.sizeMl}ml × {item.quantity}
+              {item.name}
+              {item.sizeMl > 0 ? ` · ${item.sizeMl}ml` : ""} × {item.quantity}
             </span>
             <span>{formatNaira(item.unitPrice * item.quantity)}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex items-center justify-between">
+      <div className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
+        <div className="flex justify-between gap-4 text-muted">
+          <span>Delivery</span>
+          <span>{formatNaira(order.deliveryFee)}</span>
+        </div>
+        {order.giftCardDiscount > 0 ? (
+          <div className="flex justify-between gap-4 text-muted">
+            <span>Gift card</span>
+            <span>−{formatNaira(order.giftCardDiscount)}</span>
+          </div>
+        ) : null}
+      </div>
+      <div className="mt-5 flex items-center justify-between">
         <span className="text-xs uppercase tracking-[0.16em] text-muted">Total</span>
         <span className="font-serif text-3xl">{formatNaira(order.totalAmount)}</span>
       </div>
-      {order.paymentMethod === "TRANSFER" && order.status === "PENDING" && settings.accountNumber ? (
+      {order.paymentMethod === "TRANSFER" &&
+      (order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION") &&
+      settings.accountNumber ? (
         <section className="mt-8 border border-brass/40 bg-paper p-5 text-sm leading-7">
-          <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Transfer to</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Bank transfer</p>
           <p className="mt-3">{settings.bankName}</p>
           <p>{settings.accountName}</p>
           <p className="font-medium">{settings.accountNumber}</p>
+          <p className="mt-2">Amount: <strong>{formatNaira(order.totalAmount)}</strong></p>
+          <p>Reference: <strong>{order.publicRef}</strong></p>
+          <p className="mt-2 text-muted">Use the order reference as the transfer narration.</p>
+          {order.status === "PENDING" ? <TransferPaymentReport orderId={order.id} /> : null}
         </section>
       ) : null}
-      {chat ? (
+      {support ? (
         <a
-          href={chat}
+          href={support}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex h-12 items-center bg-ink px-5 text-sm text-cream"
+          className="mt-8 inline-flex h-12 items-center border border-ink px-5 text-sm"
         >
-          Continue on WhatsApp
+          Contact support on WhatsApp
         </a>
       ) : null}
       <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-ink px-6 text-sm">

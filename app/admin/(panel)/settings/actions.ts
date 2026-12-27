@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { writeAdminAudit } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { requireAdmin } from "@/lib/require-admin";
 import { settingsSchema } from "@/lib/validations/settings";
 
 export async function saveSettings(input: unknown): Promise<ActionResult> {
-  await requireAdmin();
+  const session = await requireAdmin();
   try {
     const data = settingsSchema.parse(input);
     await db.$transaction(async (tx) => {
@@ -15,6 +16,13 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
         where: { id: "default" },
         update: data,
         create: { id: "default", ...data },
+      });
+      await writeAdminAudit(tx, {
+        adminId: session.user.id,
+        action: "SETTINGS_UPDATED",
+        entity: "Settings",
+        entityId: "default",
+        details: { fields: Object.keys(data) },
       });
     });
     revalidatePath("/", "layout");

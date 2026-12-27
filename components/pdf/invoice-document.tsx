@@ -33,7 +33,10 @@ export function InvoiceDocument({
   customerName,
   customerPhone,
   customerEmail,
+  deliveryAddress,
   items,
+  deliveryFee,
+  giftCardDiscount,
   total,
   bankName,
   accountName,
@@ -49,7 +52,10 @@ export function InvoiceDocument({
   customerName: string;
   customerPhone: string;
   customerEmail: string;
+  deliveryAddress?: string;
   items: { label: string; amount: string }[];
+  deliveryFee?: string;
+  giftCardDiscount?: string;
   total: string;
   bankName: string;
   accountName: string;
@@ -67,6 +73,7 @@ export function InvoiceDocument({
         <Text style={styles.meta}>{customerName}</Text>
         <Text style={styles.meta}>{customerPhone}</Text>
         <Text style={styles.meta}>{customerEmail}</Text>
+        {deliveryAddress ? <Text style={styles.meta}>{`Delivery address: ${deliveryAddress}`}</Text> : null}
         <View style={styles.rule} />
         {items.map((item) => (
           <View key={item.label} style={styles.row}>
@@ -74,6 +81,18 @@ export function InvoiceDocument({
             <Text style={styles.price}>{item.amount}</Text>
           </View>
         ))}
+        {deliveryFee ? (
+          <View style={styles.row}>
+            <Text style={styles.item}>Delivery</Text>
+            <Text style={styles.price}>{deliveryFee}</Text>
+          </View>
+        ) : null}
+        {giftCardDiscount ? (
+          <View style={styles.row}>
+            <Text style={styles.item}>Gift card</Text>
+            <Text style={styles.price}>−{giftCardDiscount}</Text>
+          </View>
+        ) : null}
         <View style={styles.rule} />
         <View style={styles.row}>
           <Text style={styles.total}>Total</Text>

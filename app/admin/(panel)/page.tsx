@@ -3,7 +3,6 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { getBusinessReport, getDashboardMetrics } from "@/lib/analytics";
-import { STARTER_HOUSE } from "@/lib/constants";
 import { getPublicSettings } from "@/lib/settings";
 import { ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
 import { formatDate, formatNaira } from "@/lib/money";
@@ -29,11 +28,11 @@ export default async function DashboardPage({
     getPublicSettings(),
     getBusinessReport(period),
   ]);
-  const usingStarterHouse =
-    settings.whatsappNumber === STARTER_HOUSE.whatsappNumber ||
-    settings.accountNumber === STARTER_HOUSE.accountNumber;
+  const bankTransferUnavailable =
+    !settings.bankName.trim() || !settings.accountName.trim() || !settings.accountNumber.trim();
+  const paystackUnavailable = !process.env.PAYSTACK_SECRET_KEY;
 
-  const cards = [
+  const cards: { label: string; value: string; hint?: string; href?: string }[] = [
     { label: "Revenue this month", value: formatNaira(metrics.revenueMonth) },
     { label: "Profit this month", value: formatNaira(metrics.profitMonth) },
     { label: "Orders this month", value: String(metrics.orderCountMonth) },
@@ -43,6 +42,12 @@ export default async function DashboardPage({
       value: `${metrics.conversionRate}%`,
       hint: `${metrics.visitorsThisMonth} visits · paid orders ÷ visits`,
     },
+    {
+      label: "Refund review",
+      value: String(metrics.refundReviewCount),
+      hint: "Payments needing manual review",
+      href: "/admin/orders?refund=1",
+    },
   ];
 
   return (
@@ -51,23 +56,32 @@ export default async function DashboardPage({
         <p className="text-xs uppercase tracking-[0.22em] text-brass-deep">Overview</p>
         <h1 className="font-serif text-4xl">The atelier</h1>
       </header>
-      {usingStarterHouse ? (
+      {bankTransferUnavailable || paystackUnavailable ? (
         <p className="border border-brass/40 bg-paper px-5 py-4 text-sm leading-6">
-          WhatsApp, bank transfer, invoices, and receipts are using starter house details.{" "}
+          {bankTransferUnavailable ? "Bank transfer is unavailable until real account details are saved. " : ""}
+          {paystackUnavailable ? "Paystack is unavailable until its secret key is configured in the deployment environment. " : ""}
           <Link href="/admin/settings" className="underline underline-offset-4">
-            Replace them in Settings
-          </Link>{" "}
-          with your real number and account before you take orders.
+            Configure bank details in Settings
+          </Link>
         </p>
       ) : null}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {cards.map((card) => (
-          <Card key={card.label} className="p-5">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-muted">{card.label}</p>
-            <p className="mt-3 font-serif text-3xl">{card.value}</p>
-            {card.hint ? <p className="mt-2 text-xs text-muted">{card.hint}</p> : null}
-          </Card>
-        ))}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+        {cards.map((card) => {
+          const content = (
+            <Card className="h-full p-5">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-muted">{card.label}</p>
+              <p className="mt-3 font-serif text-3xl">{card.value}</p>
+              {card.hint ? <p className="mt-2 text-xs text-muted">{card.hint}</p> : null}
+            </Card>
+          );
+          return card.href ? (
+            <Link key={card.label} href={card.href} aria-label={`${card.label}: ${card.value}`}>
+              {content}
+            </Link>
+          ) : (
+            <div key={card.label}>{content}</div>
+          );
+        })}
       </section>
       <section>
         <h2 className="mb-4 font-serif text-2xl">Revenue and profit</h2>
@@ -165,6 +179,9 @@ export default async function DashboardPage({
                   <TableCell>
                     <Badge>{ORDER_STATUS_LABELS[order.status as OrderStatus]}</Badge>
                     <span className="ml-2 text-xs text-muted">{PAYMENT_LABELS[order.paymentMethod]}</span>
+                    {order.refundRequired ? (
+                      <span className="ml-2 text-xs font-medium text-danger">Refund review</span>
+                    ) : null}
                   </TableCell>
                   <TableCell>{formatDate(order.createdAt)}</TableCell>
                 </TableRow>
