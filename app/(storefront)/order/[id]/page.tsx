@@ -11,6 +11,8 @@ import { verifyPaystackTransaction } from "@/lib/paystack";
 import { getPublicSettings } from "@/lib/settings";
 import { whatsappHref } from "@/lib/whatsapp";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Order",
   robots: { index: false, follow: false },

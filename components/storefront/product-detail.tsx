@@ -51,7 +51,7 @@ export function ProductDetail({ product }: {
             src={current}
             alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 1024px) 45vw, 100vw"
-            priority
+            preload
           />
         </div>
         {product.images.length > 1 ? (

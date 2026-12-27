@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSettings } from "@/lib/cache-tags";
 import { writeAdminAudit } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
 import { actionError, type ActionResult } from "@/lib/errors";
@@ -25,6 +26,7 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
         details: { fields: Object.keys(data) },
       });
     });
+    revalidateSettings();
     revalidatePath("/", "layout");
     revalidatePath("/admin/settings");
     revalidatePath("/checkout");

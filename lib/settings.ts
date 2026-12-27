@@ -1,3 +1,6 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { SETTINGS_TAG } from "@/lib/cache-tags";
 import { db, withDatabase } from "@/lib/db";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
 
@@ -16,12 +19,19 @@ const publicSettingsSelect = {
   whatsappNumber: true,
 } as const;
 
-export async function getPublicSettings(): Promise<PublicSettings> {
+async function loadPublicSettings() {
+  return db.settings.findUnique({
+    where: { id: "default" },
+    select: publicSettingsSelect,
+  });
+}
+
+export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
   const row = await withDatabase(null, () =>
-    db.settings.findUnique({
-      where: { id: "default" },
-      select: publicSettingsSelect,
-    }),
+    unstable_cache(loadPublicSettings, ["public-settings"], {
+      tags: [SETTINGS_TAG],
+      revalidate: 300,
+    })(),
   );
   return row ?? DEFAULT_SETTINGS;
-}
+});

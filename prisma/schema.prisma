@@ -81,6 +81,7 @@ model Product {
   @@index([category])
   @@index([category, price])
   @@index([price])
+  @@index([featured, stockStatus])
 }
 
 model ProductHistory {

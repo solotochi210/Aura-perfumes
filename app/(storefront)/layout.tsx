@@ -1,9 +1,13 @@
+import dynamic from "next/dynamic";
 import { AnnouncementMarquee } from "@/components/storefront/announcement-marquee";
 import { SiteFooter } from "@/components/storefront/site-footer";
 import { SiteHeader } from "@/components/storefront/site-header";
-import { CartDrawer } from "@/components/storefront/cart-drawer";
 import { VisitBeacon } from "@/components/storefront/visit-beacon";
 import { getPublicSettings } from "@/lib/settings";
+
+const CartDrawer = dynamic(() =>
+  import("@/components/storefront/cart-drawer").then((mod) => mod.CartDrawer),
+);
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();

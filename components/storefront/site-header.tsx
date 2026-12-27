@@ -78,8 +78,9 @@ export function SiteHeader({
             alt={businessName}
             width={200}
             height={200}
-            priority
-            unoptimized
+            sizes="(min-width: 768px) 64px, 48px"
+            quality={75}
+            loading="eager"
             className="h-12 w-auto md:h-16"
           />
         </Link>

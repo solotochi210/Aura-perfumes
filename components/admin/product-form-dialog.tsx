@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { CATEGORIES, STOCK_LABELS, STOCK_STATUSES, type StockStatus } from "@/lib/constants";
@@ -85,6 +85,7 @@ function ProductForm({
       featured: product?.featured ?? false,
     },
   });
+  const stockStatus = useWatch({ control: form.control, name: "stockStatus" });
 
   async function onSubmit(values: ProductFormInput) {
     const payload = { ...values, images };
@@ -140,7 +141,7 @@ function ProductForm({
       </div>
       <Field label="Stock" error={form.formState.errors.stockStatus?.message}>
         <Select
-          value={form.watch("stockStatus")}
+          value={stockStatus}
           onValueChange={(value) =>
             form.setValue("stockStatus", value as ProductFormInput["stockStatus"], {
               shouldValidate: true,

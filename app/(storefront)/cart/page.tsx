@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { CartCheckoutBar, CartLines } from "@/components/storefront/cart-drawer";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Cart",
   robots: { index: false, follow: false },

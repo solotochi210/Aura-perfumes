@@ -3,13 +3,13 @@ import Image from "next/image";
 export function ProductMedia({
   src,
   alt,
-  priority = false,
+  preload = false,
   sizes,
   zoom = false,
 }: {
   src: string | null;
   alt: string;
-  priority?: boolean;
+  preload?: boolean;
   sizes: string;
   zoom?: boolean;
 }) {
@@ -37,8 +37,10 @@ export function ProductMedia({
       src={src}
       alt={alt}
       fill
-      priority={priority}
+      preload={preload}
+      fetchPriority={preload ? "high" : "auto"}
       sizes={sizes}
+      quality={75}
       unoptimized={!optimize}
       className={zoom ? "object-cover transition duration-700 ease-out group-hover:scale-[1.04]" : "object-cover"}
     />

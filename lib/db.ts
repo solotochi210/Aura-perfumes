@@ -5,12 +5,14 @@ const globalForPrisma = globalThis as unknown as {
   prismaUrl?: string;
 };
 
+const DATABASE_READ_TIMEOUT_MS = 6_000;
+
 function databaseUrl() {
   const raw = process.env.DATABASE_URL;
   if (!raw) return undefined;
   const extras: [string, string][] = [
-    ["connect_timeout", "20"],
-    ["pool_timeout", "30"],
+    ["connect_timeout", "5"],
+    ["pool_timeout", "5"],
     ["connection_limit", "5"],
   ];
   return extras.reduce((current, [key, value]) => {
@@ -52,24 +54,23 @@ export function isDatabaseUnavailable(error: unknown) {
   );
 }
 
-function pause(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export async function withDatabase<T>(fallback: T, query: () => Promise<T>): Promise<T> {
   if (!isDatabaseConfigured()) return fallback;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      return await query();
-    } catch (error) {
-      if (!isDatabaseUnavailable(error)) throw error;
-      if (attempt === 0) {
-        await pause(1500);
-        continue;
-      }
-      console.warn("Database is unreachable. Continuing without live data.");
-      return fallback;
-    }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      query(),
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(Object.assign(new Error("Database query timed out"), { code: "P1001" }));
+        }, DATABASE_READ_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (error) {
+    if (!isDatabaseUnavailable(error)) throw error;
+    console.warn("Database is unreachable. Continuing without live data.");
+    return fallback;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return fallback;
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/storefront/checkout-form";
 import { getPublicSettings } from "@/lib/settings";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Checkout",
   robots: { index: false, follow: false },

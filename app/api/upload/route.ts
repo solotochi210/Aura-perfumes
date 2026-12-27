@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   const response = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {
     method: "POST",
     body: outgoing,
+    signal: AbortSignal.timeout(15_000),
   });
   const payload = (await response.json()) as { secure_url?: string; error?: { message?: string } };
   if (!response.ok || !payload.secure_url?.startsWith("https://")) {

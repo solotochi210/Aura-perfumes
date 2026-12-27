@@ -75,7 +75,7 @@ export default async function ShopPage({
         </div>
       ) : (
         <div className="mt-10 space-y-14">
-          {groupByBrand(products).map((group) => (
+          {groupByBrand(products).map((group, groupIndex) => (
             <section key={group.brand}>
               <h2 className="font-serif text-3xl sm:text-4xl">{group.brand}</h2>
               <div className="mt-6 grid grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -83,7 +83,8 @@ export default async function ShopPage({
                   <ProductCard
                     key={product.id}
                     product={product}
-                    priority={index < 2}
+                    preload={groupIndex === 0 && index === 0}
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
                   />
                 ))}
               </div>

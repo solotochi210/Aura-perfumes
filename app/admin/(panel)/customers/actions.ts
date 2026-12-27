@@ -98,6 +98,7 @@ export async function sendCampaign(input: unknown): Promise<ActionResult> {
             channel: "generic",
             api_key: apiKey,
           }),
+          signal: AbortSignal.timeout(10_000),
         });
         if (response.ok) sent += 1;
       }

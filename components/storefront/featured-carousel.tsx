@@ -34,7 +34,7 @@ export function FeaturedCarousel({ products }: { products: Slide[] }) {
             src={product.image}
             alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 768px) 40vw, 90vw"
-            priority
+            preload
           />
         </Link>
         <div>

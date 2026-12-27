@@ -7,10 +7,12 @@ import { PurchaseButtons } from "@/components/storefront/purchase-buttons";
 
 export function ProductCard({
   product,
-  priority = false,
+  preload = false,
+  sizes = "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw",
 }: {
   product: PublicProduct;
-  priority?: boolean;
+  preload?: boolean;
+  sizes?: string;
 }) {
   const alt = `${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`;
   const status = product.stockStatus as StockStatus;
@@ -21,8 +23,8 @@ export function ProductCard({
         <ProductMedia
           src={product.images[0] ?? null}
           alt={alt}
-          priority={priority}
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+          preload={preload}
+          sizes={sizes}
           zoom
         />
       </Link>

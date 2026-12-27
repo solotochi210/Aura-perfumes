@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/storefront/product-detail";
-import { getProductBySlug } from "@/lib/catalog";
+import { getProductBySlug, listProductSlugs } from "@/lib/catalog";
 import { getPublicSettings } from "@/lib/settings";
 import { formatNaira } from "@/lib/money";
 import { getSiteUrl } from "@/lib/utils";
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const products = await listProductSlugs();
+  return products.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,

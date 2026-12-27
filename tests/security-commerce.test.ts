@@ -11,6 +11,7 @@ import {
   paymentDetailsMatch,
 } from "@/lib/payment-rules";
 import { verifyPaystackSignature } from "@/lib/paystack";
+import { withDatabase } from "@/lib/db";
 
 test("payment verification rejects a wrong reference, amount, or currency", () => {
   const expected = { reference: "aurane_ref_1", amount: 125000, currency: "NGN" };
@@ -100,6 +101,24 @@ test("admin identity rejects non-owner sessions", () => {
   } finally {
     if (oldEmail === undefined) delete process.env.ADMIN_EMAIL;
     else process.env.ADMIN_EMAIL = oldEmail;
+  }
+});
+
+test("unavailable database reads return their fallback without retrying", async () => {
+  const oldDatabaseUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "postgresql://test.invalid/test";
+  let attempts = 0;
+  try {
+    const result = await withDatabase("fallback", async () => {
+      attempts += 1;
+      throw Object.assign(new Error("Can't reach database server"), { code: "P1001" });
+    });
+
+    assert.equal(result, "fallback");
+    assert.equal(attempts, 1);
+  } finally {
+    if (oldDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = oldDatabaseUrl;
   }
 });
 

@@ -51,7 +51,9 @@ export default async function HomePage() {
           alt={`${settings.businessName} welcome`}
           width={1640}
           height={430}
-          priority
+          preload
+          fetchPriority="high"
+          quality={75}
           sizes="100vw"
           className="h-auto w-full"
         />
@@ -101,6 +103,7 @@ export default async function HomePage() {
               <ProductCard
                 key={product.id}
                 product={product}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
               />
             ))}
           </div>

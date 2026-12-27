@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { revalidateCatalog } from "@/lib/cache-tags";
 import { db, withDatabase } from "@/lib/db";
 import {
   notifyAdminOfOrder,
@@ -282,6 +283,7 @@ export async function createPendingOrder(
       });
     }
     if (extras?.manualPaid) await sendPaidNotifications(result.order.id, placed);
+    revalidateCatalog();
     revalidatePath("/shop");
     revalidatePath("/");
   }
@@ -412,6 +414,7 @@ export async function cancelOrder(orderId: string, adminId?: string) {
     revalidatePath("/admin/orders");
     revalidatePath(`/admin/orders/${orderId}`);
     revalidatePath(`/order/${orderId}`);
+    revalidateCatalog();
     revalidatePath("/shop");
   }
   return changed;
@@ -487,6 +490,7 @@ export async function reviewTransferOrder(
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath(`/order/${orderId}`);
+  revalidateCatalog();
   revalidatePath("/shop");
   if (result.paid) {
     const order = await db.order.findUnique({ where: { id: orderId }, include: placedInclude });
@@ -608,6 +612,7 @@ export async function failPaystackAttempt(attemptId: string) {
     });
     if (cancelled.count === 1) await restoreReservation(tx, order);
   });
+  revalidateCatalog();
   revalidatePath("/shop");
   revalidatePath(`/order/${attempt.orderId}`);
   return true;

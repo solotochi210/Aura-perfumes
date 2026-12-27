@@ -20,6 +20,7 @@ export async function getDashboardMetrics() {
     paidThisMonth,
     refundReviewCount,
     recent,
+    orderCountMonth,
   ] =
     await Promise.all([
       db.order.findMany({
@@ -54,11 +55,10 @@ export async function getDashboardMetrics() {
           createdAt: true,
         },
       }),
+      db.order.count({
+        where: { createdAt: { gte: startOfMonth }, status: { not: "CANCELLED" } },
+      }),
     ]);
-
-  const orderCountMonth = await db.order.count({
-    where: { createdAt: { gte: startOfMonth }, status: { not: "CANCELLED" } },
-  });
 
   const revenueMonth = monthOrders.reduce((sum, order) => sum + order.totalAmount, 0);
   const profitMonth = monthOrders.reduce(

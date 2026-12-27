@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateCatalog } from "@/lib/cache-tags";
 import { Prisma } from "@prisma/client";
 import { writeAdminAudit } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/validations/product";
 
 function refreshCatalogue(slug?: string) {
+  revalidateCatalog();
   revalidatePath("/");
   revalidatePath("/shop");
   revalidatePath("/admin/products");

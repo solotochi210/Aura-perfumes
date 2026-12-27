@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateCatalog } from "@/lib/cache-tags";
 import { actionError, type ActionResult } from "@/lib/errors";
 import { cancelOrder, createManualOrder, fulfillOrder, reviewTransferOrder } from "@/lib/orders";
 import { requireAdmin } from "@/lib/require-admin";
@@ -68,6 +69,7 @@ export async function createManualSale(input: unknown): Promise<ActionResult> {
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
     revalidatePath("/admin/customers");
+    revalidateCatalog();
     revalidatePath("/shop");
     return { ok: true };
   } catch (error) {

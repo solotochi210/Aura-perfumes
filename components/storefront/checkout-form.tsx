@@ -164,6 +164,7 @@ export function CheckoutForm({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15_000),
         });
         const data = (await response.json()) as { authorizationUrl?: string; orderId?: string; error?: string };
         if (!response.ok) {
@@ -172,7 +173,7 @@ export function CheckoutForm({
           return;
         }
         if (data.authorizationUrl) {
-          window.location.href = data.authorizationUrl;
+          window.location.assign(data.authorizationUrl);
           return;
         }
         if (data.orderId) {
@@ -192,6 +193,10 @@ export function CheckoutForm({
       clear();
       window.sessionStorage.removeItem("aurane-checkout-key");
       router.push(`/order/${result.orderId}`);
+    } catch (error) {
+      const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+      toast.error(timedOut ? "Checkout timed out. Please try again." : "Checkout could not be completed. Please try again.");
+      await refreshQuote();
     } finally {
       setPending(false);
     }

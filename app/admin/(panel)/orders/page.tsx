@@ -61,16 +61,14 @@ export default async function OrdersPage({
     ...(startDate || endDate ? { createdAt } : {}),
     ...(refundOnly ? { refundRequired: true } : {}),
   };
-  const totalCount = await db.order.count({ where });
-  const pageCount = Math.ceil(totalCount / pageSize);
-  const page = Math.min(Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1, Math.max(pageCount, 1));
-
-  const [orders, products] = await Promise.all([
+  const safeRequestedPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const [totalCount, requestedOrders, products] = await Promise.all([
+    db.order.count({ where }),
     db.order.findMany({
       where,
       orderBy: { createdAt: "desc" },
       take: pageSize,
-      skip: (page - 1) * pageSize,
+      skip: (safeRequestedPage - 1) * pageSize,
     }),
     db.product.findMany({
       where: { stockStatus: { not: "SOLD" }, stockQty: { gt: 0 } },
@@ -78,6 +76,17 @@ export default async function OrdersPage({
       select: { id: true, name: true, stockQty: true, images: true },
     }),
   ]);
+  const pageCount = Math.ceil(totalCount / pageSize);
+  const page = Math.min(safeRequestedPage, Math.max(pageCount, 1));
+  const orders =
+    page === safeRequestedPage || totalCount === 0
+      ? requestedOrders
+      : await db.order.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          take: pageSize,
+          skip: (page - 1) * pageSize,
+        });
 
   return (
     <div>
