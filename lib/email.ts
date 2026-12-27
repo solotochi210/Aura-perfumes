@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { CONTACT } from "@/lib/contact";
 import { formatNaira } from "@/lib/money";
 import { getSiteUrl } from "@/lib/utils";
 import type { PaymentMethod } from "@/lib/constants";
@@ -48,15 +49,23 @@ function shell(title: string, body: string) {
   return `<div style="background:#0c0b09;padding:32px;font-family:Georgia,serif;color:#f4efe6;"><div style="max-width:560px;margin:0 auto;background:#141210;padding:32px;"><p style="letter-spacing:0.28em;text-transform:uppercase;font-size:11px;font-family:Arial,sans-serif;color:#d4bc8a;">Aurane</p><h1 style="font-weight:500;font-size:32px;margin:8px 0 24px;">${escapeHtml(title)}</h1>${body}</div></div>`;
 }
 
-async function send(to: string, subject: string, html: string) {
+async function send(to: string, subject: string, html: string, replyTo?: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!apiKey || !from || !to) {
-    console.warn("Email skipped: Resend is not configured or the recipient is missing.");
-    return;
+    throw new Error("Email is not configured.");
   }
   const resend = new Resend(apiKey);
-  await resend.emails.send({ from, to, subject, html });
+  const result = await resend.emails.send({
+    from,
+    to,
+    subject,
+    html,
+    ...(replyTo ? { replyTo } : {}),
+  });
+  if (result.error) {
+    throw new Error(result.error.message || "Email could not be sent.");
+  }
 }
 
 export async function sendOrderConfirmation(order: MailOrder, invoiceNumber?: string) {
@@ -92,13 +101,11 @@ export async function sendEnquiryMail(enquiry: {
   phone: string;
   message: string;
 }) {
-  const to = process.env.ADMIN_EMAIL || process.env.EMAIL_FROM;
-  if (!to) return;
   const html = shell(
     "New enquiry",
     `<p style="font-family:Arial,sans-serif;line-height:1.6;">${escapeHtml(enquiry.name)} · ${escapeHtml(enquiry.email)} · ${escapeHtml(enquiry.phone)}</p><p style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</p>`,
   );
-  await send(to, `Enquiry from ${enquiry.name}`, html);
+  await send(CONTACT.email, `Enquiry from ${enquiry.name}`, html, enquiry.email);
 }
 
 export async function sendPaidReceipt(order: MailOrder, receiptNumber?: string) {

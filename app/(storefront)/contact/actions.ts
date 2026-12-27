@@ -24,12 +24,17 @@ export async function sendEnquiry(input: unknown) {
         message: parsed.message,
       },
     });
-    await sendEnquiryMail({
-      name: parsed.name,
-      email: parsed.email.trim().toLowerCase(),
-      phone: parsed.phone,
-      message: parsed.message,
-    });
+    try {
+      await sendEnquiryMail({
+        name: parsed.name,
+        email: parsed.email.trim().toLowerCase(),
+        phone: parsed.phone,
+        message: parsed.message,
+      });
+    } catch (error) {
+      console.error("Enquiry email failed", error instanceof Error ? error.message : "unknown");
+      return { ok: false as const, error: "Your message was saved, but the email notice could not be sent. Please email or call us." };
+    }
     return { ok: true as const };
   } catch (error) {
     return { ok: false as const, error: actionError(error, "We could not send your message.") };
