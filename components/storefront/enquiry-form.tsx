@@ -33,7 +33,7 @@ export function EnquiryForm() {
       <div className="border border-line bg-paper p-6">
         <h2 className="font-serif text-3xl">Thank you</h2>
         <p className="mt-3 text-sm leading-7 text-ink-soft">
-          We have your message and will reply by email or phone.
+          We have your message. The shop will reply by email or phone.
         </p>
       </div>
     );

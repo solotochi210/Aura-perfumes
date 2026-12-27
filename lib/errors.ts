@@ -17,7 +17,9 @@ export function actionError(error: unknown, fallback: string) {
     error instanceof Error &&
     error.message.length > 0 &&
     error.message.length < 180 &&
-    !/prisma|invocation|invalid `prisma/i.test(error.message)
+    !/prisma|pris\.ly|invocation|invalid `prisma|connection pool|transaction api|transaction already closed/i.test(
+      error.message,
+    )
   ) {
     return error.message;
   }

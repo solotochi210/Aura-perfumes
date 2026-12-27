@@ -13,4 +13,8 @@ export const enquirySchema = z.object({
   website: z.string().max(0).optional(),
 });
 
+export const enquiryIdSchema = z.object({
+  id: z.string().min(1),
+});
+
 export type EnquiryInput = z.infer<typeof enquirySchema>;

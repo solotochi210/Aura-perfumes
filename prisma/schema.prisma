@@ -287,12 +287,14 @@ model DeliveryRate {
 }
 
 model Enquiry {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  phone     String
-  message   String
-  createdAt DateTime @default(now())
+  id          String    @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  message     String
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
 
   @@index([createdAt])
+  @@index([confirmedAt, createdAt])
 }

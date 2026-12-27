@@ -54,12 +54,15 @@ export async function consumePublicRateLimit(
   const key = `api:${keyHash}`;
   const since = new Date(Date.now() - windowMs);
 
-  return db.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`;
-    await tx.loginAttempt.deleteMany({ where: { key, createdAt: { lt: since } } });
-    const count = await tx.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
-    if (count >= limit) return false;
-    await tx.loginAttempt.create({ data: { key } });
-    return true;
-  });
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`;
+      await tx.loginAttempt.deleteMany({ where: { key, createdAt: { lt: since } } });
+      const count = await tx.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
+      if (count >= limit) return false;
+      await tx.loginAttempt.create({ data: { key } });
+      return true;
+    },
+    { maxWait: 15_000, timeout: 20_000 },
+  );
 }

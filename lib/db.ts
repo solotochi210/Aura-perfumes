@@ -12,9 +12,12 @@ function databaseUrl() {
   if (!raw) return undefined;
   const extras: [string, string][] = [
     ["connect_timeout", "5"],
-    ["pool_timeout", "5"],
+    ["pool_timeout", "15"],
     ["connection_limit", "5"],
   ];
+  if (raw.includes("-pooler") && !raw.includes("pgbouncer=")) {
+    extras.unshift(["pgbouncer", "true"]);
+  }
   return extras.reduce((current, [key, value]) => {
     if (current.includes(`${key}=`)) return current;
     return `${current}${current.includes("?") ? "&" : "?"}${key}=${value}`;

@@ -2,7 +2,6 @@
 
 import { actionError } from "@/lib/errors";
 import { db } from "@/lib/db";
-import { sendEnquiryMail } from "@/lib/email";
 import { consumePublicRateLimit, getRequestIp } from "@/lib/rate-limit";
 import { enquirySchema } from "@/lib/validations/enquiry";
 
@@ -24,17 +23,6 @@ export async function sendEnquiry(input: unknown) {
         message: parsed.message,
       },
     });
-    try {
-      await sendEnquiryMail({
-        name: parsed.name,
-        email: parsed.email.trim().toLowerCase(),
-        phone: parsed.phone,
-        message: parsed.message,
-      });
-    } catch (error) {
-      console.error("Enquiry email failed", error instanceof Error ? error.message : "unknown");
-      return { ok: false as const, error: "Your message was saved, but the email notice could not be sent. Please email or call us." };
-    }
     return { ok: true as const };
   } catch (error) {
     console.error("Enquiry failed", error instanceof Error ? error.message : "unknown");

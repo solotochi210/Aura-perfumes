@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RevenueChart } from "@/components/admin/revenue-chart";
+import { EnquiryTable } from "@/components/admin/enquiry-table";
 import { getBusinessReport, getDashboardMetrics } from "@/lib/analytics";
+import { countOpenEnquiries, listOpenEnquiries } from "@/lib/enquiries";
 import { getPublicSettings } from "@/lib/settings";
 import { ORDER_STATUS_LABELS, PAYMENT_LABELS, type OrderStatus } from "@/lib/constants";
 import { formatDate, formatNaira } from "@/lib/money";
@@ -23,10 +25,12 @@ export default async function DashboardPage({
   const params = await searchParams;
   const periodParam = Array.isArray(params.period) ? params.period[0] : params.period;
   const period = periodParam === "day" || periodParam === "week" ? periodParam : "month";
-  const [metrics, settings, report] = await Promise.all([
+  const [metrics, settings, report, openEnquiries, openEnquiryCount] = await Promise.all([
     getDashboardMetrics(),
     getPublicSettings(),
     getBusinessReport(period),
+    listOpenEnquiries(),
+    countOpenEnquiries(),
   ]);
   const bankTransferUnavailable =
     !settings.bankName.trim() || !settings.accountName.trim() || !settings.accountNumber.trim();
@@ -56,6 +60,21 @@ export default async function DashboardPage({
         <p className="text-xs uppercase tracking-[0.22em] text-brass-deep">Overview</p>
         <h1 className="font-serif text-4xl">The atelier</h1>
       </header>
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-serif text-2xl">Customer enquiries</h2>
+          <Link href="/admin/enquiries" className="text-xs uppercase tracking-[0.16em] text-brass">
+            {openEnquiryCount === 1 ? "1 new message" : `${openEnquiryCount} new messages`}
+          </Link>
+        </div>
+        {openEnquiries.length === 0 ? (
+          <p className="border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+            New customer messages will appear here.
+          </p>
+        ) : (
+          <EnquiryTable enquiries={openEnquiries} />
+        )}
+      </section>
       {bankTransferUnavailable || paystackUnavailable ? (
         <p className="border border-brass/40 bg-paper px-5 py-4 text-sm leading-6">
           {bankTransferUnavailable ? "Bank transfer is unavailable until real account details are saved. " : ""}

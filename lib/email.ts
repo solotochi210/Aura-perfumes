@@ -1,5 +1,4 @@
 import { Resend } from "resend";
-import { CONTACT } from "@/lib/contact";
 import { formatNaira } from "@/lib/money";
 import { getSiteUrl } from "@/lib/utils";
 import type { PaymentMethod } from "@/lib/constants";
@@ -49,7 +48,7 @@ function shell(title: string, body: string) {
   return `<div style="background:#0c0b09;padding:32px;font-family:Georgia,serif;color:#f4efe6;"><div style="max-width:560px;margin:0 auto;background:#141210;padding:32px;"><p style="letter-spacing:0.28em;text-transform:uppercase;font-size:11px;font-family:Arial,sans-serif;color:#d4bc8a;">Aurane</p><h1 style="font-weight:500;font-size:32px;margin:8px 0 24px;">${escapeHtml(title)}</h1>${body}</div></div>`;
 }
 
-async function send(to: string, subject: string, html: string, replyTo?: string) {
+async function send(to: string, subject: string, html: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!apiKey || !from || !to) {
@@ -61,7 +60,6 @@ async function send(to: string, subject: string, html: string, replyTo?: string)
     to,
     subject,
     html,
-    ...(replyTo ? { replyTo } : {}),
   });
   if (result.error) {
     throw new Error(result.error.message || "Email could not be sent.");
@@ -93,19 +91,6 @@ export async function sendTransferNoticeReceived(order: MailOrder) {
     `<p style="font-family:Arial,sans-serif;line-height:1.6;">Thank you, ${escapeHtml(order.customerName)}. We received your notice for pending payment <strong>${escapeHtml(order.publicRef)}</strong>. We will confirm after the money arrives. This is not an order until then.</p><p style="font-family:Arial,sans-serif;"><a href="${url}" style="color:#d4bc8a;">View payment details</a></p>`,
   );
   await send(order.customerEmail, `Transfer notice ${order.publicRef} · Aurane`, html);
-}
-
-export async function sendEnquiryMail(enquiry: {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-}) {
-  const html = shell(
-    "New enquiry",
-    `<p style="font-family:Arial,sans-serif;line-height:1.6;">${escapeHtml(enquiry.name)} · ${escapeHtml(enquiry.email)} · ${escapeHtml(enquiry.phone)}</p><p style="font-family:Arial,sans-serif;line-height:1.6;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</p>`,
-  );
-  await send(CONTACT.email, `Enquiry from ${enquiry.name}`, html, enquiry.email);
 }
 
 export async function sendPaidReceipt(order: MailOrder, receiptNumber?: string) {
