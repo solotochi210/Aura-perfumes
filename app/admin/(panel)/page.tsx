@@ -64,12 +64,12 @@ export default async function DashboardPage({
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-serif text-2xl">Customer enquiries</h2>
-          <Link href="/admin/enquiries" className="text-xs uppercase tracking-[0.16em] text-brass">
+          <Link href="/admin/enquiries" className="text-xs uppercase tracking-[0.16em] text-brass-deep">
             {openEnquiryCount === 1 ? "1 new message" : `${openEnquiryCount} new messages`}
           </Link>
         </div>
         {openEnquiries.length === 0 ? (
-          <p className="border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+          <p className="border border-line px-6 py-10 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
             New customer messages will appear here.
           </p>
         ) : (
@@ -77,7 +77,7 @@ export default async function DashboardPage({
         )}
       </section>
       {bankTransferUnavailable || paystackUnavailable ? (
-        <p className="border border-brass/40 bg-paper px-5 py-4 text-sm leading-6">
+        <p className="border border-brass/40 bg-paper px-5 py-4 text-sm leading-6 rounded-2xl shadow-soft">
           {bankTransferUnavailable ? "Bank transfer is unavailable until real account details are saved. " : ""}
           {paystackUnavailable ? "Paystack is unavailable until its secret key is configured in the deployment environment. " : ""}
           <Link href="/admin/settings" className="underline underline-offset-4">
@@ -121,7 +121,7 @@ export default async function DashboardPage({
               <Link
                 key={value}
                 href={value === "month" ? "/admin" : `/admin?period=${value}`}
-                className={period === value ? "bg-ink px-3 py-2 text-cream" : "border border-line px-3 py-2"}
+                className={period === value ? "btn-primary px-3 py-2" : "border border-line px-3 py-2 rounded-2xl bg-paper shadow-soft"}
               >
                 {label}
               </Link>
@@ -167,12 +167,12 @@ export default async function DashboardPage({
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-serif text-2xl">Pending transfers</h2>
-          <Link href="/admin/orders?status=AWAITING_CONFIRMATION" className="text-xs uppercase tracking-[0.16em] text-brass">
+          <Link href="/admin/orders?status=AWAITING_CONFIRMATION" className="text-xs uppercase tracking-[0.16em] text-brass-deep">
             Review transfers
           </Link>
         </div>
         {metrics.pendingTransfers.length === 0 ? (
-          <p className="border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+          <p className="border border-line px-6 py-10 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
             No pending bank transfers.
           </p>
         ) : (
@@ -184,7 +184,7 @@ export default async function DashboardPage({
                 <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
+                <TableHead className="sticky right-0 z-10 bg-cream-deep">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -201,7 +201,7 @@ export default async function DashboardPage({
                     <Badge>{ORDER_STATUS_LABELS[order.status as OrderStatus]}</Badge>
                   </TableCell>
                   <TableCell>{formatDate(order.createdAt)}</TableCell>
-                  <TableCell className="sticky right-0 bg-cream">
+                  <TableCell className="sticky right-0 bg-paper">
                     <OrderActions
                       id={order.id}
                       status={order.status as OrderStatus}
@@ -222,7 +222,7 @@ export default async function DashboardPage({
           </Link>
         </div>
         {metrics.recent.length === 0 ? (
-          <p className="border border-dashed border-line px-6 py-12 text-center text-sm text-muted">
+          <p className="border border-line px-6 py-12 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
             Orders will gather here.
           </p>
         ) : (
@@ -234,7 +234,7 @@ export default async function DashboardPage({
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
+                <TableHead className="sticky right-0 z-10 bg-cream-deep">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -255,7 +255,7 @@ export default async function DashboardPage({
                     ) : null}
                   </TableCell>
                   <TableCell>{formatDate(order.createdAt)}</TableCell>
-                  <TableCell className="sticky right-0 bg-cream">
+                  <TableCell className="sticky right-0 bg-paper">
                     <OrderActions
                       id={order.id}
                       status={order.status as OrderStatus}

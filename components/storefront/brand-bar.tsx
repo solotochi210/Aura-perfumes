@@ -9,7 +9,7 @@ export function BrandBar({
 }) {
   const chip = (selected: boolean) =>
     `inline-flex h-11 shrink-0 items-center whitespace-nowrap px-3 text-xs uppercase tracking-[0.14em] sm:px-4 ${
-      selected ? "bg-ink text-cream" : "border border-line bg-paper text-ink hover:border-ink"
+      selected ? "btn-primary " : "rounded-full border border-line bg-paper text-plum transition hover:border-primary hover:bg-blush"
     }`;
 
   if (brands.length === 0) return null;

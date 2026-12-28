@@ -159,7 +159,7 @@ export function CheckoutForm({
         <button
           type="button"
           onClick={() => router.push("/shop")}
-          className="mt-8 h-12 bg-ink px-6 text-sm text-cream"
+          className="btn-primary mt-8 h-12 px-6 text-sm"
         >
           Return to the shop
         </button>
@@ -252,16 +252,16 @@ export function CheckoutForm({
         <section>
           <h1 className="font-serif text-5xl">Checkout</h1>
           <p className="mt-3 text-sm text-ink-soft">Cart, then delivery details, then payment. Guest checkout.</p>
-          <ol className="mt-6 flex flex-wrap gap-3 text-xs uppercase tracking-[0.16em] text-muted">
-            <li className={step === 1 ? "text-ink" : undefined}>1. Cart</li>
-            <li className={step === 2 ? "text-ink" : undefined}>2. Delivery</li>
-            <li className={step === 3 ? "text-ink" : undefined}>3. Payment</li>
+          <ol className="mt-6 flex flex-wrap gap-2 text-xs uppercase tracking-[0.14em] text-muted">
+            <li className={step === 1 ? "rounded-full bg-plum px-3 py-2 font-medium text-ivory" : "rounded-full bg-paper px-3 py-2"}>1. Cart</li>
+            <li className={step === 2 ? "rounded-full bg-plum px-3 py-2 font-medium text-ivory" : "rounded-full bg-paper px-3 py-2"}>2. Delivery</li>
+            <li className={step === 3 ? "rounded-full bg-plum px-3 py-2 font-medium text-ivory" : "rounded-full bg-paper px-3 py-2"}>3. Payment</li>
           </ol>
         </section>
 
         {step === 1 ? (
           <section className="space-y-4">
-            <ul className="space-y-4 border border-line bg-paper p-5 text-sm">
+            <ul className="space-y-4 border border-line bg-paper p-5 text-sm rounded-3xl shadow-soft">
               {items.map((item) => (
                 <li key={item.productId} className="flex justify-between gap-4">
                   <span>
@@ -279,10 +279,10 @@ export function CheckoutForm({
               ))}
             </ul>
             <div className="flex flex-wrap gap-3">
-              <Link href="/cart" className="inline-flex h-12 items-center border border-ink px-6 text-sm">
+              <Link href="/cart" className="inline-flex h-12 items-center border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
                 Edit cart
               </Link>
-              <button type="button" onClick={() => setStep(2)} className="h-12 bg-ink px-6 text-sm text-cream">
+              <button type="button" onClick={() => setStep(2)} className="btn-primary h-12 px-6 text-sm">
                 Continue to delivery
               </button>
             </div>
@@ -290,7 +290,7 @@ export function CheckoutForm({
         ) : null}
 
         {step === 2 ? (
-          <section className="grid gap-4">
+          <section className="panel grid gap-4 p-5 sm:p-6">
             <div>
               <Label htmlFor="customerName">Name</Label>
               <Input id="customerName" className="mt-2" autoComplete="name" {...form.register("customerName")} />
@@ -310,7 +310,7 @@ export function CheckoutForm({
               <Label htmlFor="deliveryState">State</Label>
               <select
                 id="deliveryState"
-                className="mt-2 h-12 w-full border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-brass"
+                className="mt-2 h-12 w-full border border-field bg-paper px-3 text-sm text-ink outline-none focus:border-brass"
                 {...form.register("deliveryState")}
               >
                 {NIGERIAN_STATES.map((state) => (
@@ -331,10 +331,10 @@ export function CheckoutForm({
               <Input id="giftCardCode" className="mt-2" {...form.register("giftCardCode")} placeholder="Optional" />
             </div>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={() => setStep(1)} className="h-12 border border-ink px-6 text-sm">
+              <button type="button" onClick={() => setStep(1)} className="h-12 border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
                 Back to cart
               </button>
-              <button type="button" onClick={() => void goToPayment()} className="h-12 bg-ink px-6 text-sm text-cream">
+              <button type="button" onClick={() => void goToPayment()} className="btn-primary h-12 px-6 text-sm">
                 Continue to payment
               </button>
             </div>
@@ -346,7 +346,7 @@ export function CheckoutForm({
             <fieldset className="space-y-3">
               <legend className="text-xs uppercase tracking-[0.18em] text-muted">Payment</legend>
               {paystackEnabled ? (
-                <label className="flex cursor-pointer gap-3 border border-line bg-paper p-4">
+                <label className="flex cursor-pointer gap-3 rounded-2xl border border-line bg-paper p-4 shadow-soft transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-blush/50">
                   <input type="radio" value="PAYSTACK" className="mt-1" {...form.register("paymentMethod")} />
                   <span>
                     <span className="block text-sm">Paystack</span>
@@ -354,12 +354,12 @@ export function CheckoutForm({
                   </span>
                 </label>
               ) : (
-                <p className="border border-line bg-paper p-4 text-sm text-muted">
+                <p className="border border-line bg-paper p-4 text-sm text-muted rounded-3xl shadow-soft">
                   Online card payment is temporarily unavailable.
                 </p>
               )}
               {bankTransferEnabled ? (
-                <label className="flex cursor-pointer gap-3 border border-line bg-paper p-4">
+                <label className="flex cursor-pointer gap-3 rounded-2xl border border-line bg-paper p-4 shadow-soft transition hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-blush/50">
                   <input type="radio" value="TRANSFER" className="mt-1" {...form.register("paymentMethod")} />
                   <span>
                     <span className="block text-sm">Bank transfer</span>
@@ -371,8 +371,8 @@ export function CheckoutForm({
               ) : null}
             </fieldset>
             {method === "TRANSFER" && bankTransferEnabled ? (
-              <section className="border border-brass/40 bg-paper p-5 text-sm leading-7">
-                <p className="text-xs uppercase tracking-[0.18em] text-brass">Transfer to</p>
+              <section className="border border-brass/40 bg-paper p-5 text-sm leading-7 rounded-3xl shadow-soft">
+                <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Transfer to</p>
                 <p className="mt-3">{settings.bankName}</p>
                 <p>{settings.accountName}</p>
                 <p className="font-medium">{settings.accountNumber}</p>
@@ -386,13 +386,13 @@ export function CheckoutForm({
                 </p>
               </section>
             ) : null}
-            <button type="button" onClick={() => setStep(2)} className="h-12 border border-ink px-6 text-sm">
+            <button type="button" onClick={() => setStep(2)} className="h-12 border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
               Back to delivery
             </button>
           </>
         ) : null}
       </div>
-      <aside className="h-fit border border-line bg-paper p-6">
+      <aside className="panel h-fit border-t-4 border-t-gold p-6 lg:sticky lg:top-48">
         <h2 className="font-serif text-3xl">Total</h2>
         {items.length > 0 && activeQuote ? (
           <>
@@ -422,7 +422,7 @@ export function CheckoutForm({
             </div>
             <div className="mt-4 flex items-center justify-between">
               <span className="text-xs uppercase tracking-[0.16em] text-muted">Total</span>
-              <span className="font-serif text-3xl">{formatNaira(activeQuote.totalAmount)}</span>
+              <span className="font-serif text-3xl font-semibold text-plum">{formatNaira(activeQuote.totalAmount)}</span>
             </div>
           </>
         ) : (
@@ -438,7 +438,7 @@ export function CheckoutForm({
           <button
             type="submit"
             disabled={pending || quotePending || !activeQuote || !checkoutKey || !methodAvailable}
-            className="mt-6 h-14 w-full bg-ink text-sm text-cream disabled:opacity-50"
+            className="btn-primary mt-6 h-14 w-full text-sm disabled:opacity-50"
           >
             {pending ? "Please wait" : quotePending ? "Calculating total" : submitLabel}
           </button>

@@ -51,7 +51,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
       <VisitBeacon />
       <a
         href="#main-content"
-        className="sr-only z-50 bg-brass px-4 py-3 text-sm text-cream focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="btn-primary sr-only z-50 px-4 py-3 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>

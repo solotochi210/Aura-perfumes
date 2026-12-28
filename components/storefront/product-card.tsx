@@ -21,34 +21,40 @@ export function ProductCard({
   const sale = saleInfo(product.price, product.compareAtPrice);
 
   return (
-    <article className="group flex h-full min-w-0 flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden border border-line/70 bg-cream-deep transition duration-500 group-hover:border-brass/50">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl bg-paper shadow-soft transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift">
+      <div className="blush-wash relative aspect-[4/5] overflow-hidden">
         <Link href={`/product/${product.slug}`} className="absolute inset-0" prefetch={false} tabIndex={-1} aria-hidden>
-          <ProductMedia src={product.images[0] ?? null} alt={alt} preload={preload} sizes={sizes} zoom fit="contain" />
+          <ProductMedia src={product.images[0] ?? null} alt={alt} preload={preload} sizes={sizes} zoom />
         </Link>
         {sale ? (
-          <span className="pointer-events-none absolute top-2 left-2 bg-brass px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-cream">
+          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
             Sale
           </span>
         ) : status !== "IN_STOCK" ? (
-          <span className="pointer-events-none absolute top-2 left-2 bg-cream/85 px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-ink-soft">
+          <span className="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-4rem)] rounded-full bg-paper/95 px-2 py-1 text-[10px] uppercase tracking-[0.04em] text-ink-soft sm:px-2.5 sm:tracking-[0.12em]">
             {STOCK_LABELS[status]}
           </span>
         ) : null}
         <WishlistButton productId={product.id} name={product.name} className="absolute top-2 right-2" />
       </div>
-      <div className="flex flex-1 flex-col pt-4">
-        <p className="truncate text-[10px] uppercase tracking-[0.2em] text-muted sm:text-[11px]">{product.category}</p>
-        <h3 className="mt-1 font-serif text-lg leading-tight text-balance break-words sm:text-2xl">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="truncate text-[10px] font-medium uppercase tracking-[0.16em] text-muted sm:text-[11px]">
+          {product.category}
+        </p>
+        <h3 className="mt-1 font-serif text-lg leading-tight font-semibold text-balance break-words sm:text-2xl">
           <Link href={`/product/${product.slug}`} className="transition hover:text-brass">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-brass-deep sm:text-xs">
+        <p className="mt-2 text-[11px] text-muted sm:text-xs">
           {product.sizeMl > 0 ? `${product.sizeMl}ml · ` : ""}
           {STOCK_LABELS[status]}
         </p>
-        <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} className="mt-2 text-sm sm:text-base" />
+        <ProductPrice
+          price={product.price}
+          compareAtPrice={product.compareAtPrice}
+          className="mt-2 text-sm font-semibold text-ink sm:text-base"
+        />
         <div className="mt-auto pt-4">
           <PurchaseButtons
             product={{

@@ -58,7 +58,7 @@ export default async function CustomersPage({
         }))}
       />
       {customers.length === 0 ? (
-        <p className="border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
+        <p className="border border-line px-6 py-16 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
           Customers appear after the first order.
         </p>
       ) : (

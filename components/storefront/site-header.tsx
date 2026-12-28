@@ -71,7 +71,7 @@ export function SiteHeader({
   }
 
   return (
-    <header className="relative border-b border-line/80 bg-cream/95 backdrop-blur-md">
+    <header className="relative border-b border-line bg-cream/95 text-plum shadow-[0_6px_20px_-16px_rgb(74_25_66/0.4)] backdrop-blur-md">
       <div className={`${container} grid h-16 grid-cols-[auto_auto_1fr_auto] items-center gap-1 sm:grid-cols-[1fr_auto_1fr] sm:gap-2 md:h-20`}>
         <div className="col-start-1 row-start-1 flex items-center">
           <button
@@ -98,7 +98,7 @@ export function SiteHeader({
           href="/"
           aria-label={businessName}
           onClick={closeMenu}
-          className="col-start-3 row-start-1 inline-flex min-w-0 items-center gap-2 justify-self-center font-serif text-2xl tracking-wide text-ink sm:col-start-2 md:text-3xl"
+          className="col-start-3 row-start-1 inline-flex min-w-0 items-center gap-2 justify-self-center font-serif text-2xl font-semibold tracking-wide text-plum sm:col-start-2 md:text-3xl"
         >
           <Image
             src={logoSrc}
@@ -107,7 +107,7 @@ export function SiteHeader({
             height={200}
             sizes="(min-width: 768px) 48px, 36px"
             quality={75}
-            className="h-9 w-auto shrink-0 md:h-12"
+            className="h-9 w-auto shrink-0 rounded-full md:h-12"
           />
           <span className="truncate">{businessName}</span>
         </Link>
@@ -144,7 +144,7 @@ export function SiteHeader({
           >
             <Heart className="h-5 w-5" aria-hidden />
             {saved > 0 ? (
-              <span className="absolute top-1 right-0 min-w-4 rounded-full bg-brass px-1 text-center text-[10px] leading-4 text-cream">
+              <span className="absolute top-1 right-0 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 text-white">
                 {saved}
               </span>
             ) : null}
@@ -156,7 +156,7 @@ export function SiteHeader({
           >
             <ShoppingBag className="h-5 w-5 shrink-0" aria-hidden />
             <span className="sr-only leading-none sm:not-sr-only">Cart</span>{" "}
-            <span className="min-w-3 leading-none text-brass">{count}</span>
+            <span key={count} className={cn("min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 text-white", count > 0 && "cart-bump")}>{count}</span>
             <span className="sr-only">{count === 1 ? " item" : " items"}</span>
           </button>
         </div>
@@ -169,8 +169,8 @@ export function SiteHeader({
                 href={link.href}
                 aria-current={pathname === link.href ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-11 items-center border-b text-[11px] uppercase tracking-[0.2em] transition hover:text-brass",
-                  pathname === link.href ? "border-brass text-brass" : "border-transparent text-ink-soft",
+                  "inline-flex h-11 items-center border-b-2 text-[11px] font-medium uppercase tracking-[0.18em] transition hover:text-brass",
+                  pathname === link.href ? "border-gold text-plum" : "border-transparent text-ink-soft",
                 )}
               >
                 {link.label}
@@ -197,7 +197,7 @@ export function SiteHeader({
               onClick={closeMenu}
               aria-current={pathname === link.href ? "page" : undefined}
               className={cn(
-                "flex min-h-13 shrink-0 items-center border-b border-line/60 font-serif text-2xl",
+                "flex min-h-13 shrink-0 items-center border-b border-line font-serif text-2xl text-plum",
                 pathname === link.href && "text-brass",
               )}
             >

@@ -19,8 +19,8 @@ export function ProductMedia({
 }) {
   if (!src) {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,#1c1914,#0c0b09_72%)]">
-        <span className="font-serif text-6xl leading-none text-ink/80">A</span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center blush-wash">
+        <span className="font-serif text-6xl leading-none text-plum">A</span>
         <span className="mt-4 text-[10px] uppercase tracking-[0.42em] text-brass">Aurane</span>
       </div>
     );

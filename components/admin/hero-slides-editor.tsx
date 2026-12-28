@@ -52,9 +52,9 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
           const product = byId.get(id);
           if (!product) return null;
           return (
-            <li key={id} className="flex flex-wrap items-center gap-3 border border-line bg-paper p-3">
+            <li key={id} className="flex flex-wrap items-center gap-3 border border-line bg-paper p-3 rounded-2xl shadow-soft">
               <span className="w-8 text-center font-serif text-3xl text-brass">{index + 1}</span>
-              <span className="relative h-16 w-14 shrink-0 overflow-hidden bg-cream-deep">
+              <span className="relative h-16 w-14 shrink-0 overflow-hidden bg-cream-deep rounded-xl">
                 {product.image ? (
                   <ProductMedia src={product.image} alt="" sizes="56px" fit="contain" />
                 ) : null}
@@ -68,7 +68,7 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
               <span className="flex gap-1">
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center border border-line disabled:opacity-30"
+                  className="inline-flex h-11 w-11 items-center justify-center border border-line disabled:opacity-30 rounded-lg transition hover:bg-cream-deep"
                   aria-label={`Move ${product.name} up`}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
@@ -77,7 +77,7 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center border border-line disabled:opacity-30"
+                  className="inline-flex h-11 w-11 items-center justify-center border border-line disabled:opacity-30 rounded-lg transition hover:bg-cream-deep"
                   aria-label={`Move ${product.name} down`}
                   disabled={index === ids.length - 1}
                   onClick={() => move(index, 1)}
@@ -86,7 +86,7 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center border border-line text-danger"
+                  className="inline-flex h-11 w-11 items-center justify-center border border-line text-danger rounded-lg transition hover:bg-danger/10"
                   aria-label={`Remove ${product.name} from the slider`}
                   onClick={() => setIds(ids.filter((entry) => entry !== id))}
                 >
@@ -99,19 +99,19 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
       </ol>
       {ids.length === 0 ? <p className="text-sm text-muted">No perfumes selected for the slider.</p> : null}
       {ids.length < HERO_SLIDE_LIMIT ? (
-        <div className="grid gap-2 border border-line p-3 sm:grid-cols-[1fr_1.5fr_auto]">
+        <div className="grid gap-2 border border-line p-3 sm:grid-cols-[1fr_1.5fr_auto] rounded-2xl bg-paper shadow-soft">
           <input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder="Find a perfume"
             aria-label="Find a perfume for the slider"
-            className="h-11 border border-line bg-cream px-3 text-sm outline-none focus:border-brass"
+            className="h-11 border border-field bg-cream px-3 text-sm outline-none focus:border-brass"
           />
           <select
             value={choice}
             onChange={(event) => setChoice(event.target.value)}
             aria-label="Perfume to add to the slider"
-            className="h-11 min-w-0 border border-line bg-cream px-3 text-sm outline-none focus:border-brass"
+            className="h-11 min-w-0 border border-field bg-cream px-3 text-sm outline-none focus:border-brass"
           >
             <option value="">Choose a perfume</option>
             {available.map((product) => (
@@ -124,7 +124,7 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
             type="button"
             onClick={add}
             disabled={!choice}
-            className="h-11 border border-ink px-4 text-sm disabled:opacity-40"
+            className="h-11 border border-plum px-4 text-sm disabled:opacity-40 rounded-lg text-plum transition hover:bg-cream-deep"
           >
             Add
           </button>
@@ -136,7 +136,7 @@ export function HeroSlidesEditor({ slideIds, products }: { slideIds: string[]; p
         type="button"
         onClick={save}
         disabled={pending}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {pending ? "Saving" : "Save slider"}
       </button>

@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/contact",
 });
 
-const cardClass = "flex min-h-40 gap-4 border border-line bg-paper p-6 transition hover:border-brass";
+const cardClass = "flex gap-4 sm:min-h-40 border border-line bg-paper p-6 rounded-3xl shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-lift";
 
 export default function ContactPage() {
   const phone = telHref(CONTACT.phone);
@@ -21,7 +21,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
       <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.28em] text-brass">We are here to help</p>
+        <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">We are here to help</p>
         <h1 className="mt-3 font-serif text-5xl sm:text-6xl">Contact</h1>
         <p className="mt-5 text-sm leading-7 text-ink-soft">
           Reach us with questions about fragrances, availability, delivery, or an existing order. WhatsApp is
@@ -34,7 +34,7 @@ export default function ContactPage() {
           <Mail className="mt-1 h-5 w-5 shrink-0 text-brass" aria-hidden />
           <span>
             <span className="block text-xs uppercase tracking-[0.18em] text-muted">Email</span>
-            <span className="mt-3 block font-serif text-xl">{CONTACT.email}</span>
+            <span className="mt-3 block font-serif text-xl font-semibold break-words text-plum">{CONTACT.email}</span>
           </span>
         </a>
         {phone ? (
@@ -42,7 +42,7 @@ export default function ContactPage() {
             <Phone className="mt-1 h-5 w-5 shrink-0 text-brass" aria-hidden />
             <span>
               <span className="block text-xs uppercase tracking-[0.18em] text-muted">Phone</span>
-              <span className="mt-3 block font-serif text-xl">{CONTACT.phone}</span>
+              <span className="mt-3 block font-serif text-xl font-semibold break-words text-plum">{CONTACT.phone}</span>
             </span>
           </a>
         ) : null}
@@ -51,7 +51,7 @@ export default function ContactPage() {
             <WhatsAppIcon />
             <span>
               <span className="block text-xs uppercase tracking-[0.18em] text-muted">WhatsApp</span>
-              <span className="mt-3 block font-serif text-xl">{CONTACT.phone}</span>
+              <span className="mt-3 block font-serif text-xl font-semibold break-words text-plum">{CONTACT.phone}</span>
               <span className="mt-1 block text-sm text-muted">Support only, not for ordering</span>
             </span>
           </a>
@@ -60,28 +60,28 @@ export default function ContactPage() {
           <InstagramIcon />
           <span>
             <span className="block text-xs uppercase tracking-[0.18em] text-muted">Instagram</span>
-            <span className="mt-3 block font-serif text-xl">{CONTACT.instagramHandle}</span>
+            <span className="mt-3 block font-serif text-xl font-semibold break-words text-plum">{CONTACT.instagramHandle}</span>
           </span>
         </a>
         <a className={cardClass} href={CONTACT.tiktok} target="_blank" rel="noopener noreferrer">
           <TikTokIcon />
           <span>
             <span className="block text-xs uppercase tracking-[0.18em] text-muted">TikTok</span>
-            <span className="mt-3 block font-serif text-xl">{CONTACT.tiktokHandle}</span>
+            <span className="mt-3 block font-serif text-xl font-semibold break-words text-plum">{CONTACT.tiktokHandle}</span>
           </span>
         </a>
       </section>
 
       <section className="mt-14">
-        <p className="text-xs uppercase tracking-[0.22em] text-brass">Locations</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-brass-deep">Locations</p>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          <div className="border border-line p-6">
-            <MapPin className="h-5 w-5 text-brass" aria-hidden />
+          <div className="border border-line p-6 rounded-3xl bg-paper shadow-soft">
+            <MapPin className="h-11 w-11 rounded-full bg-plum p-3 text-gold" aria-hidden />
             <h2 className="mt-4 font-serif text-2xl">Lagos</h2>
             <p className="mt-2 text-sm leading-6 text-ink-soft">{CONTACT.lagos}</p>
           </div>
-          <div className="border border-line p-6">
-            <MapPin className="h-5 w-5 text-brass" aria-hidden />
+          <div className="border border-line p-6 rounded-3xl bg-paper shadow-soft">
+            <MapPin className="h-11 w-11 rounded-full bg-plum p-3 text-gold" aria-hidden />
             <h2 className="mt-4 font-serif text-2xl">Benin City</h2>
             <p className="mt-2 text-sm leading-6 text-ink-soft">{CONTACT.benin}</p>
           </div>
@@ -90,7 +90,7 @@ export default function ContactPage() {
 
       <section className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-brass">Enquiry</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-brass-deep">Enquiry</p>
           <h2 className="mt-3 font-serif text-4xl">Write to us</h2>
           <p className="mt-4 max-w-md text-sm leading-7 text-ink-soft">
             Share your name, email, phone number, and message. We use these details only to reply.
@@ -99,7 +99,7 @@ export default function ContactPage() {
         <EnquiryForm />
       </section>
 
-      <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-ink px-6 text-sm">
+      <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
         Explore the collection
       </Link>
     </div>

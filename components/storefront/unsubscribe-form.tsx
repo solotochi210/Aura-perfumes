@@ -22,14 +22,14 @@ export function UnsubscribeForm({ token }: { token?: string }) {
 
   if (done) {
     return (
-      <p role="status" className="border border-line bg-paper p-6 text-sm leading-6 text-ink-soft">
+      <p role="status" className="border border-line bg-paper p-6 text-sm leading-6 text-ink-soft rounded-3xl shadow-soft">
         You have been unsubscribed and will no longer receive the Aurane newsletter.
       </p>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 border border-line bg-paper p-6">
+    <form onSubmit={onSubmit} className="space-y-4 border border-line bg-paper p-6 rounded-3xl shadow-soft">
       {token ? (
         <p className="text-sm text-ink-soft">Confirm that you want to stop receiving the Aurane newsletter.</p>
       ) : (
@@ -53,7 +53,7 @@ export function UnsubscribeForm({ token }: { token?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {pending ? "Unsubscribing" : "Unsubscribe"}
       </button>

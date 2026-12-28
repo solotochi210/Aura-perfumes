@@ -20,7 +20,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="w-full max-w-sm space-y-5">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="panel w-full max-w-md space-y-5 border-t-4 border-t-plum p-8">
       <div>
         <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Atelier</p>
         <h1 className="mt-3 font-serif text-5xl">Aurane</h1>
@@ -48,7 +48,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={form.formState.isSubmitting}
-        className="h-12 w-full bg-ink text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 w-full text-sm disabled:opacity-50"
       >
         {form.formState.isSubmitting ? "Entering" : "Enter"}
       </button>

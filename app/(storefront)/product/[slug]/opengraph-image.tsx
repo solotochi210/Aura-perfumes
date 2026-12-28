@@ -32,12 +32,12 @@ export default async function ProductOpenGraphImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-end",
-          background: "#0c0b09",
-          color: "#f4efe6",
+          background: "#4a1942",
+          color: "#fff9f2",
           padding: "72px",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: 8, color: "#d4bc8a" }}>AURANE</div>
+        <div style={{ fontSize: 22, letterSpacing: 8, color: "#c9a227" }}>AURANE</div>
         <div style={{ marginTop: 20, fontSize: 80, lineHeight: 0.95 }}>{name}</div>
         <div style={{ marginTop: 16, fontSize: 28 }}>{detail}</div>
       </div>

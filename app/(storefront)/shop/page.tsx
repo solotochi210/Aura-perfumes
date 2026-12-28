@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/shop",
 });
 
-const grid = "grid grid-cols-2 items-stretch gap-x-3 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4";
+const grid = "grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4";
 const cardSizes = "(min-width: 1280px) 300px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw";
 
 function groupByBrand<T extends { category: string }>(products: T[]) {
@@ -67,12 +67,12 @@ export default async function ShopPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-      <header className="mb-8">
-        <p className="text-xs uppercase tracking-[0.28em] text-brass">Collection</p>
+      <header className="blush-wash mb-6 rounded-[2rem] border border-gold/30 px-6 py-8 sm:px-10 sm:py-10">
+        <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">Collection</p>
         <h1 className="mt-3 font-serif text-5xl md:text-6xl">Shop</h1>
       </header>
       <BrandBar brands={brands} active={query.category} />
-      <Suspense fallback={<div className="mt-6 h-28 border border-line bg-paper" />}>
+      <Suspense fallback={<div className="mt-6 h-28 border border-line bg-paper rounded-3xl shadow-soft" />}>
         <ShopControls
           brands={brands}
           sizes={sizes}
@@ -87,10 +87,10 @@ export default async function ShopPage({
           : `Showing ${(result.page - 1) * 24 + 1}–${Math.min(result.page * 24, result.totalCount)} of ${result.totalCount} products`}
       </p>
       {products.length === 0 ? (
-        <div className="py-20">
-          <p className="font-serif text-4xl">No perfumes match</p>
+        <div className="panel mt-10 px-6 py-16 text-center">
+          <p className="font-serif text-4xl text-plum">No perfumes match</p>
           <p className="mt-3 text-sm text-muted">Try another name, brand, size, or price.</p>
-          <Link href="/shop" className="mt-8 inline-flex h-12 items-center border border-ink px-6 text-sm">
+          <Link href="/shop" className="mt-8 inline-flex h-12 items-center border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
             Clear filters
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default async function ShopPage({
       {result.pageCount > 1 ? (
         <nav aria-label="Shop pages" className="mt-12 flex items-center justify-center gap-5 text-sm">
           {result.page > 1 ? (
-            <Link href={shopPageHref(query, result.page - 1)} className="inline-flex min-h-11 items-center underline">
+            <Link href={shopPageHref(query, result.page - 1)} className="inline-flex min-h-11 items-center rounded-full bg-blush px-5 font-medium text-plum transition hover:bg-plum hover:text-ivory">
               Previous
             </Link>
           ) : (
@@ -135,7 +135,7 @@ export default async function ShopPage({
           )}
           <span className="text-muted">Page {result.page} of {result.pageCount}</span>
           {result.page < result.pageCount ? (
-            <Link href={shopPageHref(query, result.page + 1)} className="inline-flex min-h-11 items-center underline">
+            <Link href={shopPageHref(query, result.page + 1)} className="inline-flex min-h-11 items-center rounded-full bg-blush px-5 font-medium text-plum transition hover:bg-plum hover:text-ivory">
               Next
             </Link>
           ) : (

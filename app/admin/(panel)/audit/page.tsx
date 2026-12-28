@@ -17,7 +17,7 @@ export default async function AuditPage() {
         <p className="mt-2 text-sm text-muted">The latest 100 recorded administrative changes.</p>
       </header>
       {entries.length === 0 ? (
-        <p className="border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
+        <p className="border border-line px-6 py-16 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
           Admin activity will appear here.
         </p>
       ) : (

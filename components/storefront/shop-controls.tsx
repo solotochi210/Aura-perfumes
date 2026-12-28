@@ -7,7 +7,7 @@ import { GENDER_LABELS, type Gender } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "mt-2 h-12 w-full border border-line bg-cream px-3 text-base text-ink outline-none transition focus:border-brass sm:text-sm";
+  "mt-2 h-12 w-full border border-field bg-cream px-3 text-base text-ink outline-none transition focus:border-brass sm:text-sm";
 const labelClass = "text-[11px] uppercase tracking-[0.16em] text-muted";
 
 export function ShopControls({
@@ -91,7 +91,7 @@ export function ShopControls({
 
   return (
     <form
-      className="mt-6 border border-line bg-paper p-4 sm:p-5"
+      className="mt-6 border border-line bg-paper p-4 sm:p-5 rounded-3xl shadow-soft"
       onSubmit={(event) => event.preventDefault()}
       aria-label="Filter perfumes"
     >
@@ -122,7 +122,7 @@ export function ShopControls({
         aria-expanded={expanded}
         aria-controls="shop-filters"
         onClick={() => setExpanded((value) => !value)}
-        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 border border-line text-xs uppercase tracking-[0.16em] md:hidden"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 border border-line text-xs uppercase tracking-[0.16em] md:hidden rounded-full transition hover:bg-cream-deep"
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden />
         {expanded ? "Hide filters" : "Filters"}
@@ -204,7 +204,7 @@ export function ShopControls({
               type="checkbox"
               checked={sale}
               onChange={(event) => setSale(event.target.checked)}
-              className="h-4 w-4 accent-[#d4bc8a]"
+              className="h-4 w-4 accent-primary"
             />
             On sale
           </label>
@@ -222,7 +222,7 @@ export function ShopControls({
               setMax("");
               setSale(false);
             }}
-            className="h-12 justify-self-start self-end text-xs uppercase tracking-[0.16em] text-brass underline underline-offset-4"
+            className="h-12 justify-self-start self-end text-xs uppercase tracking-[0.16em] text-brass-deep underline underline-offset-4"
           >
             Clear filters
           </button>

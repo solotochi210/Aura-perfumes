@@ -73,7 +73,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         {order.deliveryAddress ? <p className="text-muted">{order.deliveryAddress}</p> : null}
       </section>
       {order.refundRequired ? (
-        <p role="alert" className="mt-5 border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+        <p role="alert" className="mt-5 border border-danger/30 bg-danger/5 p-4 text-sm text-danger rounded-2xl">
           Duplicate or mismatched payment detected. Review the payment receipts and arrange a refund; do not fulfil twice.
         </p>
       ) : null}
@@ -83,26 +83,26 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             href={whatsapp}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-11 items-center border border-ink px-4 text-sm"
+            className="inline-flex h-11 items-center border border-plum px-4 text-sm rounded-lg text-plum transition hover:bg-cream-deep"
           >
             Message on WhatsApp
           </a>
         ) : null}
         {call ? (
-          <a href={call} className="inline-flex h-11 items-center border border-line px-4 text-sm">
+          <a href={call} className="inline-flex h-11 items-center border border-line px-4 text-sm rounded-lg transition hover:bg-cream-deep">
             Call
           </a>
         ) : null}
         <a
           href={`/admin/orders/${order.id}/pdf?kind=invoice`}
-          className="inline-flex h-11 items-center border border-line px-4 text-sm"
+          className="inline-flex h-11 items-center border border-line px-4 text-sm rounded-lg transition hover:bg-cream-deep"
         >
           Invoice PDF
         </a>
         {order.status === "PAID" || order.status === "FULFILLED" ? (
           <a
             href={`/admin/orders/${order.id}/pdf?kind=receipt`}
-            className="inline-flex h-11 items-center border border-line px-4 text-sm"
+            className="inline-flex h-11 items-center border border-line px-4 text-sm rounded-lg transition hover:bg-cream-deep"
           >
             Receipt PDF
           </a>

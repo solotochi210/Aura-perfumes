@@ -1,16 +1,16 @@
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
-  page: { padding: 48, fontFamily: "Times-Roman", color: "#1c1612", backgroundColor: "#fbf8f4" },
-  kicker: { fontFamily: "Helvetica", fontSize: 9, letterSpacing: 3, color: "#8a6a3d", marginBottom: 8 },
+  page: { padding: 48, fontFamily: "Times-Roman", color: "#2a1b26", backgroundColor: "#fff9f2" },
+  kicker: { fontFamily: "Helvetica", fontSize: 9, letterSpacing: 3, color: "#9c2e52", marginBottom: 8 },
   title: { fontSize: 28, marginBottom: 8 },
-  meta: { fontFamily: "Helvetica", fontSize: 10, color: "#433b34", marginBottom: 4 },
-  rule: { borderBottomWidth: 1, borderBottomColor: "#e4d9cb", marginVertical: 16 },
+  meta: { fontFamily: "Helvetica", fontSize: 10, color: "#4f3b49", marginBottom: 4 },
+  rule: { borderBottomWidth: 1, borderBottomColor: "#ecd6d6", marginVertical: 16 },
   row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
   item: { fontFamily: "Helvetica", fontSize: 11, width: "70%" },
   price: { fontFamily: "Helvetica", fontSize: 11, width: "30%", textAlign: "right" },
   total: { fontSize: 16, marginTop: 8 },
-  note: { fontFamily: "Helvetica", fontSize: 10, marginTop: 24, lineHeight: 1.5, color: "#433b34" },
+  note: { fontFamily: "Helvetica", fontSize: 10, marginTop: 24, lineHeight: 1.5, color: "#4f3b49" },
   thanks: { fontSize: 18, marginTop: 40, textAlign: "center", letterSpacing: 1.5 },
   thanksNote: {
     fontFamily: "Helvetica",
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: "center",
     lineHeight: 1.6,
-    color: "#433b34",
+    color: "#4f3b49",
   },
 });
 

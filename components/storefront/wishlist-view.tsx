@@ -48,10 +48,10 @@ export function WishlistView() {
 
   if (visible.length === 0) {
     return (
-      <div className="border border-dashed border-line px-6 py-16 text-center">
-        <p className="font-serif text-3xl">Your wishlist is empty</p>
+      <div className="border border-line px-6 py-16 text-center rounded-3xl bg-paper shadow-soft">
+        <p className="font-serif text-3xl text-plum">Your wishlist is empty</p>
         <p className="mt-3 text-sm text-muted">Tap the heart on a perfume to save it on this device.</p>
-        <Link href="/shop" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-cream">
+        <Link href="/shop" className="btn-primary mt-8 inline-flex h-12 items-center px-6 text-sm">
           Shop perfumes
         </Link>
       </div>
@@ -59,7 +59,7 @@ export function WishlistView() {
   }
 
   return (
-    <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {visible.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

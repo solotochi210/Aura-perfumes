@@ -51,13 +51,13 @@ export function ProductDetail({ product }: {
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div>
-        <div className="relative aspect-[3/4] overflow-hidden bg-cream-deep">
+        <div className="blush-wash relative aspect-[4/5] overflow-hidden rounded-3xl shadow-soft">
           <ProductMedia
             src={current}
             alt={`${product.name} perfume${product.sizeMl > 0 ? `, ${product.sizeMl}ml` : ""}`}
             sizes="(min-width: 1024px) 45vw, 100vw"
             preload
-            fit="contain"
+            fit="cover"
           />
         </div>
         {product.images.length > 1 ? (
@@ -67,7 +67,7 @@ export function ProductDetail({ product }: {
                 key={image}
                 type="button"
                 onClick={() => setActive(index)}
-                className={`relative aspect-square overflow-hidden border ${index === active ? "border-ink" : "border-transparent"}`}
+                className={`relative aspect-square overflow-hidden rounded-2xl border-2 ${index === active ? "border-primary" : "border-transparent"}`}
                 aria-label={`Show image ${index + 1} of ${product.name}`}
               >
                 <ProductMedia src={image} alt="" sizes="120px" />
@@ -87,13 +87,13 @@ export function ProductDetail({ product }: {
         {product.gender || product.scentFamily ? (
           <dl className="mt-5 flex flex-wrap gap-2 text-xs uppercase tracking-[0.14em]">
             {product.gender ? (
-              <div className="border border-line px-3 py-2">
+              <div className="rounded-full bg-blush px-4 py-2 text-plum">
                 <dt className="sr-only">Gender</dt>
                 <dd>{GENDER_LABELS[product.gender]}</dd>
               </div>
             ) : null}
             {product.scentFamily ? (
-              <div className="border border-line px-3 py-2">
+              <div className="rounded-full bg-blush px-4 py-2 text-plum">
                 <dt className="sr-only">Scent family</dt>
                 <dd>{product.scentFamily}</dd>
               </div>
@@ -109,7 +109,7 @@ export function ProductDetail({ product }: {
               add(true);
               toast.success(`${product.name} added to your cart`);
             }}
-            className="h-12 bg-ink text-sm text-cream disabled:opacity-40"
+            className="btn-primary h-12 text-sm disabled:opacity-40"
           >
             Add to cart
           </button>
@@ -120,7 +120,7 @@ export function ProductDetail({ product }: {
               add(false);
               router.push("/checkout");
             }}
-            className="h-12 border border-ink text-sm disabled:opacity-40"
+            className="h-12 rounded-full border border-plum text-sm font-medium text-plum transition hover:bg-plum hover:text-ivory disabled:opacity-40"
           >
             Buy now
           </button>

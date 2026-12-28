@@ -24,7 +24,7 @@ export function TransferReview({ id }: { id: string }) {
   }
 
   return (
-    <section className="mt-6 border border-brass/40 bg-paper p-5">
+    <section className="mt-6 border border-brass/40 bg-paper p-5 rounded-2xl shadow-soft">
       <h2 className="font-serif text-xl">Bank transfer review</h2>
       <p className="mt-2 text-sm leading-6 text-muted">
         Confirm the credit in the merchant bank account before approving. Customer screenshots are not proof of payment.
@@ -34,7 +34,7 @@ export function TransferReview({ id }: { id: string }) {
           type="button"
           onClick={() => review("CONFIRM")}
           disabled={pending}
-          className="h-11 bg-ink px-4 text-sm text-cream disabled:opacity-50"
+          className="btn-primary h-11 px-4 text-sm disabled:opacity-50"
         >
           Confirm transfer
         </button>
@@ -42,7 +42,7 @@ export function TransferReview({ id }: { id: string }) {
           type="button"
           onClick={() => review("REJECT")}
           disabled={pending}
-          className="h-11 border border-danger/50 px-4 text-sm text-danger disabled:opacity-50"
+          className="h-11 border border-danger/50 px-4 text-sm text-danger disabled:opacity-50 rounded-lg transition hover:bg-danger/10"
         >
           Reject transfer
         </button>

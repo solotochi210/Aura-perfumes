@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { lagosDay, rotationIndex } from "@/lib/daily-rotation";
 import { resolveStoredPrices, saleInfo } from "@/lib/pricing";
 import { shopQuerySchema } from "@/lib/validations/order";
 import { productFormSchema } from "@/lib/validations/product";
@@ -7,6 +8,7 @@ import {
   gallerySchema,
   heroSlidesSchema,
   newsletterSchema,
+  scentOfDaySchema,
   searchSuggestionSchema,
   trackOrderSchema,
   unsubscribeSchema,
@@ -80,4 +82,17 @@ test("search, wishlist and shop filters validate their inputs", () => {
   assert.equal(searchSuggestionSchema.safeParse("oud").success, true);
   assert.equal(wishlistIdsSchema.safeParse(Array.from({ length: 61 }, (_, i) => `id${i}`)).success, false);
   assert.equal(shopQuerySchema.safeParse({ gender: "MEN", scent: "Oud", sale: "1" }).success, true);
+});
+
+test("Scent of the Day rotates once per Lagos day and accepts an automatic choice", () => {
+  const morning = lagosDay(new Date("2026-12-28T00:30:00+01:00"));
+  const night = lagosDay(new Date("2026-12-28T23:30:00+01:00"));
+  const next = lagosDay(new Date("2026-12-29T00:00:00+01:00"));
+  assert.equal(morning, night);
+  assert.equal(next, morning + 1);
+  assert.equal(rotationIndex(next, 5), (rotationIndex(morning, 5) + 1) % 5);
+  assert.equal(rotationIndex(morning, 0), -1);
+  assert.equal(scentOfDaySchema.safeParse({ productId: null }).success, true);
+  assert.equal(scentOfDaySchema.safeParse({ productId: "abc" }).success, true);
+  assert.equal(scentOfDaySchema.safeParse({ productId: "" }).success, false);
 });

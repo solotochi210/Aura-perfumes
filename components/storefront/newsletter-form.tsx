@@ -29,8 +29,8 @@ export function NewsletterForm() {
 
   if (done) {
     return (
-      <div role="status" className="border border-brass/30 bg-cream p-6">
-        <p className="font-serif text-3xl">You are on the list</p>
+      <div role="status" className="border border-brass/30 bg-cream p-6 rounded-3xl">
+        <p className="font-serif text-3xl text-plum">You are on the list</p>
         <p className="mt-2 text-sm leading-6 text-ink-soft">Thank you for subscribing to the Aurane newsletter.</p>
         <Link href={done} className="mt-3 inline-flex min-h-11 items-center text-xs text-muted underline hover:text-ink">
           Unsubscribe
@@ -56,13 +56,13 @@ export function NewsletterForm() {
             autoComplete="email"
             placeholder="Your email address"
             aria-invalid={Boolean(form.formState.errors.email)}
-            className="bg-cream text-base sm:text-sm"
+            className="rounded-full bg-paper px-5 text-base sm:text-sm"
             {...form.register("email")}
           />
           <button
             type="submit"
             disabled={form.formState.isSubmitting}
-            className="h-12 shrink-0 bg-brass px-7 text-xs font-medium uppercase tracking-[0.16em] text-cream transition hover:bg-brass-deep disabled:opacity-50"
+            className="btn-primary h-12 shrink-0 px-7 text-xs font-medium uppercase tracking-[0.16em] disabled:opacity-50"
           >
             {form.formState.isSubmitting ? "Subscribing" : "Subscribe"}
           </button>
@@ -73,7 +73,7 @@ export function NewsletterForm() {
       </div>
       <div>
         <label className="flex items-start gap-3 text-xs leading-5 text-ink-soft">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#d4bc8a]" {...form.register("consent")} />
+          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-primary" {...form.register("consent")} />
           <span>
             I agree to receive emails from Aurane about new arrivals and offers. I can unsubscribe at any time. See
             our{" "}

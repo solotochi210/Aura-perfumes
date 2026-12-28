@@ -45,7 +45,7 @@ export function OrderStatusControl({ id, status }: { id: string; status: OrderSt
           type="button"
           onClick={fulfill}
           disabled={pending}
-          className="h-11 border border-ink px-4 text-sm disabled:opacity-50"
+          className="h-11 border border-plum px-4 text-sm disabled:opacity-50 rounded-lg text-plum transition hover:bg-cream-deep"
         >
           {pending ? "Updating…" : "Mark fulfilled"}
         </button>
@@ -55,7 +55,7 @@ export function OrderStatusControl({ id, status }: { id: string; status: OrderSt
           type="button"
           onClick={cancel}
           disabled={pending}
-          className="h-11 border border-danger/50 px-4 text-sm text-danger disabled:opacity-50"
+          className="h-11 border border-danger/50 px-4 text-sm text-danger disabled:opacity-50 rounded-lg transition hover:bg-danger/10"
         >
           {pending ? "Updating…" : "Cancel unpaid order"}
         </button>

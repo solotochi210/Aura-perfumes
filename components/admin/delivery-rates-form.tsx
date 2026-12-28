@@ -42,7 +42,7 @@ export function DeliveryRatesForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="panel space-y-4 p-6">
       <p className="max-w-xl text-sm leading-6 text-muted">
         Set a fee for each state. If a state has no saved fee, checkout uses the default delivery fee of{" "}
         {koboToNaira(fallbackFee).toLocaleString("en-NG")} naira.
@@ -70,7 +70,7 @@ export function DeliveryRatesForm({
       <button
         type="submit"
         disabled={pending}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {pending ? "Saving" : "Save delivery fees"}
       </button>

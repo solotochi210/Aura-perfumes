@@ -24,7 +24,7 @@ export function GalleryEditor({ initialImages }: { initialImages: string[] }) {
         type="button"
         onClick={save}
         disabled={pending}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {pending ? "Saving" : "Save gallery"}
       </button>

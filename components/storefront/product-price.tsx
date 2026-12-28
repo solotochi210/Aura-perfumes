@@ -24,7 +24,7 @@ export function ProductPrice({
         {formatNaira(sale.oldPrice)}
       </s>
       {showSavings ? (
-        <span className="text-[11px] uppercase tracking-[0.12em] text-success">
+        <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
           Save {formatNaira(sale.savings)}
           {sale.percent > 0 ? ` (${sale.percent}%)` : ""}
         </span>

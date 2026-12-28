@@ -58,7 +58,7 @@ export function OrderActions({
           type="button"
           onClick={() => void confirm()}
           disabled={pending}
-          className="h-10 bg-ink px-3 text-xs uppercase tracking-[0.14em] text-cream disabled:opacity-50"
+          className="btn-primary h-10 px-3 text-xs uppercase tracking-[0.14em] disabled:opacity-50"
         >
           Confirm
         </button>
@@ -67,7 +67,7 @@ export function OrderActions({
         type="button"
         onClick={() => void remove()}
         disabled={pending}
-        className="h-10 border border-danger/50 px-3 text-xs uppercase tracking-[0.14em] text-danger disabled:opacity-50"
+        className="h-10 border border-danger/50 px-3 text-xs uppercase tracking-[0.14em] text-danger disabled:opacity-50 rounded-lg transition hover:bg-danger/10"
       >
         Delete
       </button>

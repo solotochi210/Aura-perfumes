@@ -6,12 +6,13 @@ import { HeroSlider } from "@/components/storefront/hero-slider";
 import { LazyNewsletterForm } from "@/components/storefront/lazy-newsletter-form";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ProductMedia } from "@/components/storefront/product-media";
+import { ScentOfTheDay } from "@/components/storefront/scent-of-the-day";
 import { SectionHeading, shell } from "@/components/storefront/section-heading";
 import { getCatalogFacets, listBestsellers, listNewArrivals, type PublicProduct } from "@/lib/catalog";
 import { GENDER_LABELS } from "@/lib/constants";
 import { CONTACT } from "@/lib/contact";
 import { getPublicSettings } from "@/lib/settings";
-import { listGalleryPhotos, listHeroSlides } from "@/lib/storefront";
+import { getScentOfDay, listGalleryPhotos, listHeroSlides } from "@/lib/storefront";
 import { getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -40,7 +41,7 @@ const fallbackHero =
 
 function ProductGrid({ products }: { products: PublicProduct[] }) {
   return (
-    <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard
           key={product.id}
@@ -53,13 +54,14 @@ function ProductGrid({ products }: { products: PublicProduct[] }) {
 }
 
 export default async function HomePage() {
-  const [slides, bestsellers, arrivals, facets, gallery, settings] = await Promise.all([
+  const [slides, bestsellers, arrivals, facets, gallery, settings, scentOfDay] = await Promise.all([
     listHeroSlides(),
     listBestsellers(8),
     listNewArrivals(8),
     getCatalogFacets(),
     listGalleryPhotos(),
     getPublicSettings(),
+    getScentOfDay(),
   ]);
 
   const collections = [
@@ -122,7 +124,7 @@ export default async function HomePage() {
           }))}
         />
       ) : (
-        <section>
+        <section className="blush-wash">
           <Image
             src={fallbackHero}
             alt="Aurane perfume bottles arranged for the collection"
@@ -135,13 +137,15 @@ export default async function HomePage() {
             className="h-auto w-full"
           />
           <div className={`${shell} py-12`}>
-            <p className="font-serif text-5xl sm:text-7xl">{settings.tagline}</p>
-            <Link href="/shop" className="mt-8 inline-flex h-12 items-center bg-brass px-8 text-sm text-cream">
+            <p className="font-serif text-5xl text-plum sm:text-7xl">{settings.tagline}</p>
+            <Link href="/shop" className="btn-primary mt-8 inline-flex h-12 items-center px-8 text-sm">
               Shop now
             </Link>
           </div>
         </section>
       )}
+
+      {scentOfDay ? <ScentOfTheDay product={scentOfDay} /> : null}
 
       {bestsellers.length > 0 ? (
         <section aria-labelledby="home-bestsellers" className={`${shell} reveal pt-16 sm:pt-24`}>
@@ -153,7 +157,7 @@ export default async function HomePage() {
       <section aria-labelledby="home-arrivals" className={`${shell} reveal py-16 sm:py-24`}>
         <SectionHeading id="home-arrivals" kicker="Just in" title="New Arrivals" href="/new-arrivals" />
         {arrivals.length === 0 ? (
-          <p className="border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
+          <p className="panel px-6 py-16 text-center text-sm text-muted">
             New bottles will appear here as they arrive.
           </p>
         ) : (
@@ -162,7 +166,7 @@ export default async function HomePage() {
       </section>
 
       {collections.length > 0 ? (
-        <section aria-labelledby="home-collections" className="border-y border-line bg-paper">
+        <section aria-labelledby="home-collections" className="blush-wash">
           <div className={`${shell} reveal py-16 sm:py-24`}>
             <SectionHeading id="home-collections" kicker="Explore" title="Shop by Collection" />
             <ul
@@ -174,18 +178,19 @@ export default async function HomePage() {
                 <li key={collection.href}>
                   <Link
                     href={collection.href}
-                    className="group relative block aspect-[3/4] overflow-hidden border border-line bg-cream-deep transition hover:border-brass/60"
+                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-paper shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:block sm:aspect-[3/4]"
                   >
-                    <ProductMedia
-                      src={collection.image}
-                      alt=""
-                      sizes="(min-width: 1024px) 24vw, 48vw"
-                      zoom
-                    />
-                    <span className="absolute inset-0 bg-gradient-to-t from-cream via-cream/40 to-transparent" />
-                    <span className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
-                      <span className="block text-[10px] uppercase tracking-[0.2em] text-brass">{collection.detail}</span>
-                      <span className="mt-1 flex items-center justify-between gap-2 font-serif text-2xl leading-tight sm:text-3xl">
+                    <span className="relative block aspect-[4/5] overflow-hidden bg-blush sm:absolute sm:inset-0 sm:aspect-auto">
+                      <ProductMedia
+                        src={collection.image}
+                        alt=""
+                        sizes="(min-width: 1024px) 24vw, 48vw"
+                        zoom
+                      />
+                    </span>
+                    <span className="block p-3 sm:absolute sm:inset-x-3 sm:bottom-3 sm:rounded-2xl sm:bg-ivory/95 sm:p-4 sm:shadow-soft">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.14em] text-brass-deep sm:tracking-[0.18em]">{collection.detail}</span>
+                      <span className="mt-1 flex items-center justify-between gap-2 font-serif text-xl leading-tight font-semibold text-plum sm:text-3xl">
                         {collection.label}
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-brass transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                       </span>
@@ -201,14 +206,14 @@ export default async function HomePage() {
       {featuredBrands.length > 0 ? (
         <section aria-labelledby="home-brands" className={`${shell} reveal py-16 sm:py-24`}>
           <SectionHeading id="home-brands" kicker="Houses" title="Featured Brands" href="/brands" linkLabel="All brands" />
-          <ul className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
             {featuredBrands.map((brand) => (
-              <li key={brand.value} className="bg-cream">
+              <li key={brand.value}>
                 <Link
                   href={`/shop?category=${encodeURIComponent(brand.value)}`}
-                  className="group flex h-full min-h-32 flex-col items-center justify-center px-3 py-8 text-center transition duration-300 hover:bg-paper"
+                  className="panel group flex h-full min-h-32 flex-col items-center justify-center px-3 py-8 text-center transition duration-300 hover:-translate-y-1 hover:border-gold/60 hover:bg-blush/40 hover:shadow-lift"
                 >
-                  <span className="font-serif text-2xl leading-tight transition group-hover:text-brass sm:text-3xl">
+                  <span className="font-serif text-2xl leading-tight font-semibold text-plum transition group-hover:text-brass-deep sm:text-3xl">
                     {brand.value}
                   </span>
                   <span className="mt-2 text-[10px] uppercase tracking-[0.2em] text-muted">
@@ -221,36 +226,36 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section aria-labelledby="home-why" className="border-y border-line bg-cream-deep">
+      <section aria-labelledby="home-why" className="blush-wash">
         <div className={`${shell} reveal py-16 sm:py-24`}>
           <SectionHeading id="home-why" kicker="Our promise" title={`Why ${settings.businessName}`} />
           <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-            <div className="border border-line bg-cream p-7 sm:p-8">
-              <ShieldCheck className="h-6 w-6 text-brass" aria-hidden />
+            <div className="panel p-7 sm:p-8">
+              <ShieldCheck className="h-12 w-12 rounded-full bg-plum p-3 text-gold" aria-hidden />
               <h3 className="mt-5 font-serif text-3xl">Authenticity</h3>
               <p className="mt-3 text-sm leading-7 text-ink-soft">
                 Every bottle is sold as original. Scan the barcode on your perfume to confirm it is authentic.
               </p>
             </div>
-            <div className="border border-line bg-cream p-7 sm:p-8">
-              <Truck className="h-6 w-6 text-brass" aria-hidden />
+            <div className="panel p-7 sm:p-8">
+              <Truck className="h-12 w-12 rounded-full bg-plum p-3 text-gold" aria-hidden />
               <h3 className="mt-5 font-serif text-3xl">Delivery</h3>
               <p className="mt-3 text-sm leading-7 text-ink-soft">
                 Orders are processed after payment is verified. Estimated delivery is 1 to 3 business days in Lagos
                 and Benin City, and 2 to 7 business days elsewhere in Nigeria.
               </p>
-              <Link href="/delivery" className="mt-3 inline-flex min-h-11 items-center text-sm text-brass">
+              <Link href="/delivery" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brass-deep underline decoration-gold underline-offset-4">
                 Delivery details
               </Link>
             </div>
-            <div className="border border-line bg-cream p-7 sm:p-8">
-              <Headphones className="h-6 w-6 text-brass" aria-hidden />
+            <div className="panel p-7 sm:p-8">
+              <Headphones className="h-12 w-12 rounded-full bg-plum p-3 text-gold" aria-hidden />
               <h3 className="mt-5 font-serif text-3xl">Support</h3>
               <p className="mt-3 text-sm leading-7 text-ink-soft">
                 Questions about a fragrance or an existing order? Write to us on the contact page or WhatsApp for
                 support.
               </p>
-              <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center text-sm text-brass">
+              <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brass-deep underline decoration-gold underline-offset-4">
                 Contact
               </Link>
             </div>
@@ -259,9 +264,9 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="home-newsletter" className={`${shell} reveal py-16 sm:py-24`}>
-        <div className="grid gap-8 border border-brass/25 bg-[radial-gradient(ellipse_at_top_left,#221c13,#141210_70%)] p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:p-14">
+        <div className="blush-wash grid gap-8 rounded-[2rem] border border-gold/40 p-6 shadow-soft sm:p-10 lg:grid-cols-2 lg:items-center lg:p-14">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.28em] text-brass">Newsletter</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-brass-deep">Newsletter</p>
             <h2 id="home-newsletter" className="mt-3 font-serif text-4xl leading-none sm:text-5xl">
               Stay in the know
             </h2>
@@ -277,7 +282,7 @@ export default async function HomePage() {
         <section aria-labelledby="home-gallery" className={`${shell} reveal pb-16 sm:pb-24`}>
           <div className="mb-8 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.28em] text-brass">Instagram</p>
+              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-brass-deep">Instagram</p>
               <h2 id="home-gallery" className="mt-3 font-serif text-4xl leading-none sm:text-5xl">
                 {CONTACT.instagramHandle}
               </h2>
@@ -286,19 +291,19 @@ export default async function HomePage() {
               href={CONTACT.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 shrink-0 items-center border-b border-brass/50 text-[11px] uppercase tracking-[0.18em] text-brass"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-blush px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-plum transition hover:bg-plum hover:text-ivory"
             >
               Follow us
             </a>
           </div>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
             {gallery.map((photo, index) => (
               <li key={`${photo}-${index}`}>
                 <a
                   href={CONTACT.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative block aspect-square overflow-hidden bg-cream-deep"
+                  className="group relative block aspect-square overflow-hidden rounded-3xl bg-blush shadow-soft"
                 >
                   <ProductMedia
                     src={photo}

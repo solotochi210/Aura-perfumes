@@ -83,6 +83,7 @@ model Product {
   orderItems     OrderItem[]
   history        ProductHistory[]
   heroSlide      HeroSlide?
+  scentOfDay     ScentOfDay?
 
   @@index([slug])
   @@index([stockStatus])
@@ -101,6 +102,13 @@ model HeroSlide {
   productId String   @unique
   position  Int      @unique
   createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ScentOfDay {
+  id        String   @id @default("default")
+  productId String   @unique
+  updatedAt DateTime @updatedAt
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 

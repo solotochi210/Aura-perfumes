@@ -24,9 +24,9 @@ export function CartLines() {
   if (items.length === 0) {
     return (
       <div className="py-16 text-center">
-        <p className="font-serif text-3xl">Your cart is empty</p>
+        <p className="font-serif text-3xl text-plum">Your cart is empty</p>
         <p className="mt-3 text-sm text-muted">Add a perfume from the shop to continue.</p>
-        <Link href="/shop" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-cream">
+        <Link href="/shop" className="btn-primary mt-8 inline-flex h-12 items-center px-6 text-sm">
           Shop
         </Link>
       </div>
@@ -37,7 +37,7 @@ export function CartLines() {
     <div className="space-y-6">
       {items.map((item) => (
         <div key={item.productId} className="flex gap-4 border-b border-line pb-6">
-          <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-cream-deep">
+          <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-cream-deep rounded-xl">
             <ProductMedia
               src={item.image}
               alt={`${item.name} perfume${item.sizeMl > 0 ? `, ${item.sizeMl}ml` : ""}`}
@@ -47,7 +47,7 @@ export function CartLines() {
           <div className="flex flex-1 flex-col">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <Link href={`/product/${item.slug}`} className="font-serif text-xl">
+                <Link href={`/product/${item.slug}`} className="font-serif text-xl font-semibold text-plum">
                   {item.name}
                 </Link>
                 {item.sizeMl > 0 ? (
@@ -57,10 +57,10 @@ export function CartLines() {
               <p className="text-sm">{formatNaira(item.price * item.quantity)}</p>
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-center border border-line">
+              <div className="flex items-center overflow-hidden rounded-full border border-line bg-paper text-plum">
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center"
+                  className="inline-flex h-11 w-11 items-center justify-center transition hover:bg-blush"
                   aria-label={`Decrease ${item.name}`}
                   onClick={() => setQuantity(item.productId, item.quantity - 1)}
                 >
@@ -69,7 +69,7 @@ export function CartLines() {
                 <span className="w-6 text-center text-sm">{item.quantity}</span>
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center"
+                  className="inline-flex h-11 w-11 items-center justify-center transition hover:bg-blush"
                   aria-label={`Increase ${item.name}`}
                   onClick={() => setQuantity(item.productId, item.quantity + 1)}
                 >
@@ -80,7 +80,7 @@ export function CartLines() {
                 type="button"
                 aria-label={`Remove ${item.name}`}
                 onClick={() => removeItem(item.productId)}
-                className="text-muted hover:text-danger"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition hover:bg-danger/10 hover:text-danger"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -90,7 +90,7 @@ export function CartLines() {
       ))}
       <div className="flex items-center justify-between pt-2">
         <span className="text-xs uppercase tracking-[0.18em] text-muted">Subtotal</span>
-        <span className="font-serif text-2xl">{formatNaira(cartSubtotal(items))}</span>
+        <span className="font-serif text-2xl font-semibold text-plum">{formatNaira(cartSubtotal(items))}</span>
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ export function CartCheckoutBar() {
   const items = useCart((state) => state.items);
   if (!hydrated || items.length === 0) return null;
   return (
-    <Link href="/checkout" className="mt-6 inline-flex h-12 w-full items-center justify-center bg-ink text-sm text-cream">
+    <Link href="/checkout" className="btn-primary mt-6 inline-flex h-12 w-full items-center justify-center text-sm">
       Checkout
     </Link>
   );
@@ -132,14 +132,14 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={close}
-              className="inline-flex h-12 items-center justify-center bg-ink text-sm text-cream"
+              className="btn-primary inline-flex h-12 items-center justify-center text-sm"
             >
               Continue to checkout
             </Link>
             <Link
               href="/cart"
               onClick={close}
-              className="inline-flex h-12 items-center justify-center border border-line text-sm"
+              className="inline-flex h-12 items-center justify-center border border-line text-sm rounded-full transition hover:bg-cream-deep"
             >
               Review cart
             </Link>

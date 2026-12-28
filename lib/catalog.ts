@@ -36,6 +36,12 @@ const retiredSampleNames = ["Irora", "Amber Veil", "Cedar Psalm", "Citrus Hour",
 const catalogCache = { tags: [CATALOG_TAG], revalidate: 300 };
 const listed = { name: { notIn: retiredSampleNames } } satisfies Prisma.ProductWhereInput;
 
+export const inStockProductWhere = {
+  ...listed,
+  stockStatus: "IN_STOCK",
+  stockQty: { gt: 0 },
+} satisfies Prisma.ProductWhereInput;
+
 async function loadNewArrivals(take: number) {
   return db.product.findMany({
     where: { stockStatus: "IN_STOCK", ...listed },

@@ -48,7 +48,7 @@ export function TrackOrderForm() {
 
   return (
     <div className="space-y-8">
-      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-4 border border-line bg-paper p-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-4 border border-line bg-paper p-6 rounded-3xl shadow-soft">
         <div>
           <Label htmlFor="track-number">Order number</Label>
           <Input
@@ -72,7 +72,7 @@ export function TrackOrderForm() {
         <button
           type="submit"
           disabled={form.formState.isSubmitting}
-          className="h-12 bg-brass text-xs font-medium uppercase tracking-[0.16em] text-cream transition hover:bg-brass-deep disabled:opacity-50"
+          className="btn-primary h-12 text-xs font-medium uppercase tracking-[0.16em] disabled:opacity-50"
         >
           {form.formState.isSubmitting ? "Checking" : "Track order"}
         </button>
@@ -84,7 +84,7 @@ export function TrackOrderForm() {
       </form>
 
       {order && copy ? (
-        <section aria-live="polite" className="border border-brass/30 bg-paper p-6">
+        <section aria-live="polite" className="border border-brass/30 bg-paper p-6 rounded-3xl shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-serif text-3xl">{order.publicRef}</h2>
             <Badge>{copy.label}</Badge>
@@ -94,7 +94,7 @@ export function TrackOrderForm() {
             <ol className="mt-6 grid grid-cols-3 gap-2">
               {steps.map((step, index) => (
                 <li key={step} aria-current={index === copy.step ? "step" : undefined}>
-                  <span className={cn("block h-1", index <= copy.step ? "bg-brass" : "bg-line")} />
+                  <span className={cn("block h-1.5 rounded-full", index <= copy.step ? "bg-brass" : "bg-line")} />
                   <span
                     className={cn(
                       "mt-2 block text-[11px] uppercase tracking-[0.12em]",

@@ -17,7 +17,7 @@ export function CustomerTools({
   return (
     <div className="mb-8 grid gap-6 lg:grid-cols-2">
       <form
-        className="space-y-3 border border-line p-4"
+        className="space-y-3 border border-line p-4 rounded-2xl bg-paper shadow-soft"
         onSubmit={async (event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -40,19 +40,19 @@ export function CustomerTools({
         <h2 className="font-serif text-2xl">Campaign</h2>
         <p className="text-sm text-muted">Email goes out now. SMS sends when a Termii sender is connected.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <select name="channel" className="h-11 border border-line bg-paper px-3 text-sm" defaultValue="EMAIL">
+          <select name="channel" className="h-11 border border-field bg-paper px-3 text-sm" defaultValue="EMAIL">
             <option value="EMAIL">Email</option>
             <option value="SMS">SMS</option>
           </select>
-          <select name="segment" className="h-11 border border-line bg-paper px-3 text-sm" defaultValue="ALL">
+          <select name="segment" className="h-11 border border-field bg-paper px-3 text-sm" defaultValue="ALL">
             <option value="ALL">All customers</option>
             <option value="REPEAT">Repeat buyers</option>
             <option value="HIGH_SPEND">Spent ₦50,000 or more</option>
           </select>
         </div>
-        <input name="subject" required placeholder="Subject" className="h-11 w-full border border-line bg-paper px-3 text-sm" />
-        <textarea name="message" required rows={4} placeholder="Message" className="w-full border border-line bg-paper px-3 py-2 text-sm" />
-        <button type="submit" disabled={pending} className="h-11 bg-ink px-5 text-sm text-cream disabled:opacity-60">
+        <input name="subject" required placeholder="Subject" className="h-11 w-full border border-field bg-paper px-3 text-sm" />
+        <textarea name="message" required rows={4} placeholder="Message" className="w-full border border-field bg-paper px-3 py-2 text-sm" />
+        <button type="submit" disabled={pending} className="btn-primary h-11 px-5 text-sm disabled:opacity-60">
           Send
         </button>
         {campaigns.length > 0 ? (
@@ -66,7 +66,7 @@ export function CustomerTools({
         ) : null}
       </form>
       <form
-        className="space-y-3 border border-line p-4"
+        className="space-y-3 border border-line p-4 rounded-2xl bg-paper shadow-soft"
         onSubmit={async (event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -87,10 +87,10 @@ export function CustomerTools({
       >
         <h2 className="font-serif text-2xl">Gift cards</h2>
         <p className="text-sm text-muted">Customers can enter the code at checkout. Loyalty points accrue at 1 point per ₦100 paid.</p>
-        <input name="code" required placeholder="Code" className="h-11 w-full border border-line bg-paper px-3 text-sm uppercase" />
-        <input name="amountNaira" required type="number" min="1" placeholder="Amount (₦)" className="h-11 w-full border border-line bg-paper px-3 text-sm" />
-        <input name="note" placeholder="Note, optional" className="h-11 w-full border border-line bg-paper px-3 text-sm" />
-        <button type="submit" disabled={pending} className="h-11 bg-ink px-5 text-sm text-cream disabled:opacity-60">
+        <input name="code" required placeholder="Code" className="h-11 w-full border border-field bg-paper px-3 text-sm uppercase" />
+        <input name="amountNaira" required type="number" min="1" placeholder="Amount (₦)" className="h-11 w-full border border-field bg-paper px-3 text-sm" />
+        <input name="note" placeholder="Note, optional" className="h-11 w-full border border-field bg-paper px-3 text-sm" />
+        <button type="submit" disabled={pending} className="btn-primary h-11 px-5 text-sm disabled:opacity-60">
           Create gift card
         </button>
         {cards.length > 0 ? (

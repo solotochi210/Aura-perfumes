@@ -101,7 +101,7 @@ export default async function OrdersPage({
       <ManualOrderForm products={products} />
       <p className="mb-4 text-xs text-muted">{totalCount} matching orders</p>
       {orders.length === 0 ? (
-        <p className="border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
+        <p className="border border-line px-6 py-16 text-center text-sm text-muted rounded-2xl bg-paper shadow-soft">
           No orders in this view.
         </p>
       ) : (
@@ -115,7 +115,7 @@ export default async function OrdersPage({
               <TableHead>Source</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Date</TableHead>
-              <TableHead className="sticky right-0 z-10 bg-cream">Actions</TableHead>
+              <TableHead className="sticky right-0 z-10 bg-cream-deep">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -140,7 +140,7 @@ export default async function OrdersPage({
                   ) : null}
                 </TableCell>
                 <TableCell>{formatDate(order.createdAt)}</TableCell>
-                <TableCell className="sticky right-0 bg-cream">
+                <TableCell className="sticky right-0 bg-paper">
                   <OrderActions
                     id={order.id}
                     status={order.status as OrderStatus}

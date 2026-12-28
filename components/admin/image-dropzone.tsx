@@ -108,7 +108,7 @@ export function ImageDropzone({
           event.preventDefault();
           void addFiles(event.dataTransfer.files);
         }}
-        className="mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center border border-dashed border-brass/60 bg-cream px-4 py-6 text-center text-sm text-ink-soft"
+        className="mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center border border-dashed border-brass/60 bg-cream px-4 py-6 text-center text-sm text-ink-soft rounded-lg transition hover:bg-cream-deep"
       >
         <span>{uploading ? "Uploading…" : "Drop a new picture here, or click to choose"}</span>
         <span className="mt-1 text-xs text-muted">JPG, PNG, or WebP · up to 5MB</span>
@@ -129,12 +129,12 @@ export function ImageDropzone({
           value={link}
           onChange={(event) => setLink(event.target.value)}
           placeholder="Or paste an https image link"
-          className="h-11 min-w-0 flex-1 border border-line bg-cream px-3 text-sm outline-none focus:border-brass"
+          className="h-11 min-w-0 flex-1 border border-field bg-cream px-3 text-sm outline-none focus:border-brass"
         />
         <button
           type="button"
           onClick={() => void addLink()}
-          className="h-11 shrink-0 border border-ink px-3 text-xs uppercase tracking-[0.14em]"
+          className="h-11 shrink-0 border border-plum px-3 text-xs uppercase tracking-[0.14em] rounded-lg text-plum transition hover:bg-cream-deep"
         >
           Add link
         </button>
@@ -142,11 +142,11 @@ export function ImageDropzone({
       {images.length > 0 ? (
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {images.map((url) => (
-            <li key={url} className="border border-line bg-paper p-2">
+            <li key={url} className="border border-line bg-paper p-2 rounded-2xl shadow-soft">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt="" className="aspect-square w-full object-cover" />
               <div className="mt-2 grid grid-cols-2 gap-1">
-                <label className="inline-flex h-9 cursor-pointer items-center justify-center border border-line text-[11px] uppercase tracking-[0.12em]">
+                <label className="inline-flex h-9 cursor-pointer items-center justify-center border border-line text-[11px] uppercase tracking-[0.12em] rounded-lg transition hover:bg-cream-deep">
                   Replace
                   <input
                     type="file"

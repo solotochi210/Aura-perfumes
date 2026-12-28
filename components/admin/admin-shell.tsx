@@ -31,7 +31,7 @@ export function AdminShell({
     <div className="min-h-screen bg-cream text-ink md:grid md:grid-cols-[240px_1fr]">
       <aside className="border-b border-line bg-paper md:border-r md:border-b-0">
         <div className="px-5 py-6">
-          <p className="font-serif text-3xl">Aurane</p>
+          <p className="font-serif text-3xl text-plum">Aurane</p>
           <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted">Atelier</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-4 md:flex-col md:px-3">
@@ -46,9 +46,10 @@ export function AdminShell({
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 px-3 py-3 text-sm whitespace-nowrap",
-                  active ? "bg-cream-deep text-ink" : "text-ink-soft hover:bg-cream",
+                  "flex items-center gap-2 rounded-lg px-3 py-3 text-sm whitespace-nowrap transition",
+                  active ? "bg-cream-deep font-medium text-plum" : "text-ink-soft hover:bg-cream",
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -65,7 +66,7 @@ export function AdminShell({
           <p className="px-3 text-xs text-muted">{email}</p>
         </form>
       </aside>
-      <div>
+      <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-line px-5 py-3 md:hidden">
           <p className="text-xs text-muted">{email}</p>
           <form action={signOutAction}>

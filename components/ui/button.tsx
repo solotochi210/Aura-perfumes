@@ -3,15 +3,15 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm tracking-wide transition duration-300 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm tracking-wide transition duration-300 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum",
   {
     variants: {
       variant: {
-        default: "bg-ink text-cream hover:bg-ink-soft",
-        brass: "bg-brass text-cream hover:bg-brass-deep hover:text-cream",
-        outline: "border border-ink/20 bg-transparent text-ink hover:border-ink",
-        ghost: "text-ink hover:bg-cream-deep",
-        danger: "border border-danger/30 text-danger hover:bg-danger hover:text-cream",
+        default: "btn-primary",
+        brass: "btn-primary",
+        outline: "rounded-full border border-plum/30 bg-transparent text-plum hover:border-plum hover:bg-cream-deep",
+        ghost: "rounded-full text-ink hover:bg-cream-deep",
+        danger: "rounded-full border border-danger/40 text-danger hover:bg-danger hover:text-white",
       },
       size: {
         default: "h-12 px-6",

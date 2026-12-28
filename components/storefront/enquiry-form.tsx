@@ -30,7 +30,7 @@ export function EnquiryForm() {
 
   if (sent) {
     return (
-      <div className="border border-line bg-paper p-6">
+      <div className="border border-line bg-paper p-6 rounded-3xl shadow-soft">
         <h2 className="font-serif text-3xl">Thank you</h2>
         <p className="mt-3 text-sm leading-7 text-ink-soft">
           We have your message. The shop will reply by email or phone.
@@ -40,7 +40,7 @@ export function EnquiryForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 border border-line bg-paper p-6" noValidate>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 border border-line bg-paper p-6 rounded-3xl shadow-soft" noValidate>
       <h2 className="font-serif text-3xl">Send an enquiry</h2>
       <p className="text-sm leading-6 text-ink-soft">
         Use this form for fragrance, delivery, or order questions. We will reply using the details you provide.
@@ -72,7 +72,7 @@ export function EnquiryForm() {
       <button
         type="submit"
         disabled={form.formState.isSubmitting}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {form.formState.isSubmitting ? "Sending" : "Send message"}
       </button>

@@ -8,7 +8,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-12">
       <header>
-        <p className="text-xs uppercase tracking-[0.22em] text-brass">House</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-brass-deep">House</p>
         <h1 className="font-serif text-4xl">Settings</h1>
         <p className="mt-2 max-w-xl text-sm text-muted">
           These details appear on the shop, on bank-transfer checkout, and on invoices and receipts.

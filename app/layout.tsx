@@ -44,10 +44,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           position="top-center"
           toastOptions={{
             style: {
-              background: "#141210",
-              color: "#f4efe6",
-              border: "1px solid #2c2822",
-              borderRadius: "2px",
+              background: "#ffffff",
+              color: "#2a1b26",
+              border: "1px solid #ecd6d6",
+              borderRadius: "14px",
             },
           }}
         />

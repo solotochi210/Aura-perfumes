@@ -24,6 +24,10 @@ export const heroSlidesSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, "Each perfume can appear only once."),
 });
 
+export const scentOfDaySchema = z.object({
+  productId: z.string().min(1).nullable(),
+});
+
 export const gallerySchema = z.object({
   images: z.array(imageUrl).max(GALLERY_PHOTO_LIMIT, `Add up to ${GALLERY_PHOTO_LIMIT} photos.`),
 });

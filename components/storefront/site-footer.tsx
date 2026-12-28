@@ -9,7 +9,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line bg-cream-deep pb-14 text-ink sm:pb-6">
+    <footer className="on-plum border-t-4 border-gold pb-14 sm:pb-6">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
           <p className="font-serif text-4xl">{settings.businessName}</p>
@@ -115,7 +115,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
               href={CONTACT.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 w-11 items-center justify-center border border-line hover:border-brass"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 transition hover:border-gold hover:text-gold"
               aria-label="Instagram"
             >
               <InstagramIcon />
@@ -124,7 +124,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
               href={CONTACT.tiktok}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 w-11 items-center justify-center border border-line hover:border-brass"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 transition hover:border-gold hover:text-gold"
               aria-label="TikTok"
             >
               <TikTokIcon />

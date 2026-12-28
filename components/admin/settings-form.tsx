@@ -25,7 +25,7 @@ export function SettingsForm({ settings }: { settings: PublicSettings }) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-2xl space-y-5">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="panel max-w-2xl space-y-5 p-6">
       <Field label="Business name" error={form.formState.errors.businessName?.message}>
         <Input {...form.register("businessName")} />
       </Field>
@@ -70,7 +70,7 @@ export function SettingsForm({ settings }: { settings: PublicSettings }) {
       <button
         type="submit"
         disabled={form.formState.isSubmitting}
-        className="h-12 bg-ink px-6 text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 px-6 text-sm disabled:opacity-50"
       >
         {form.formState.isSubmitting ? "Saving" : "Save settings"}
       </button>

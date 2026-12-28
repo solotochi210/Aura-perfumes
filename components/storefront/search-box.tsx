@@ -84,11 +84,11 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
           onKeyDown={onKeyDown}
           placeholder="Search perfumes or brands"
           autoFocus
-          className="h-11 min-w-0 flex-1 border border-line bg-paper px-3 text-base text-ink outline-none focus:border-brass sm:text-sm"
+          className="h-11 min-w-0 flex-1 rounded-full border border-field bg-paper px-4 text-base text-ink outline-none focus:border-brass sm:text-sm"
         />
         <button
           type="submit"
-          className="inline-flex h-11 items-center bg-ink px-4 text-xs uppercase tracking-[0.16em] text-cream"
+          className="btn-primary inline-flex h-11 items-center px-4 text-xs uppercase tracking-[0.16em]"
         >
           Search
         </button>
@@ -98,7 +98,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
         role="listbox"
         aria-label="Search suggestions"
         className={cn(
-          "absolute inset-x-0 top-full z-50 mt-1 max-h-[60vh] overflow-y-auto border border-line bg-paper shadow-2xl",
+          "absolute inset-x-0 top-full z-50 mt-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-line bg-paper shadow-lift",
           items.length === 0 && "hidden",
         )}
       >
@@ -110,14 +110,14 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
               tabIndex={-1}
               className={cn("flex items-center gap-3 px-3 py-2 hover:bg-cream-deep", index === active && "bg-cream-deep")}
             >
-              <span className="relative h-12 w-10 shrink-0 overflow-hidden bg-cream-deep">
+              <span className="relative h-12 w-10 shrink-0 overflow-hidden bg-cream-deep rounded-xl">
                 <ProductMedia src={item.image} alt="" sizes="40px" fit="contain" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-ink">{item.name}</span>
                 <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{item.category}</span>
               </span>
-              <span className="text-xs text-brass">{formatNaira(item.price)}</span>
+              <span className="text-xs text-brass-deep">{formatNaira(item.price)}</span>
             </Link>
           </li>
         ))}

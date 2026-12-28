@@ -29,7 +29,7 @@ export function TransferPaymentReport({ orderId }: { orderId: string }) {
       type="button"
       onClick={reportPaid}
       disabled={pending}
-      className="mt-5 h-12 bg-ink px-5 text-sm text-cream disabled:opacity-50"
+      className="btn-primary mt-5 h-12 px-5 text-sm disabled:opacity-50"
     >
       {pending ? "Sending notice…" : "I have paid"}
     </button>

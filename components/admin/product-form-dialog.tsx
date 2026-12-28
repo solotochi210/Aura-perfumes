@@ -165,7 +165,7 @@ function ProductForm({
         <Field label="Gender" error={form.formState.errors.gender?.message}>
           <select
             {...form.register("gender")}
-            className="h-12 w-full border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-brass"
+            className="h-12 w-full border border-field bg-paper px-3 text-sm text-ink outline-none focus:border-brass"
           >
             <option value="">Not set</option>
             {GENDERS.map((gender) => (
@@ -225,7 +225,7 @@ function ProductForm({
       <button
         type="submit"
         disabled={form.formState.isSubmitting}
-        className="h-12 w-full bg-ink text-sm text-cream disabled:opacity-50"
+        className="btn-primary h-12 w-full text-sm disabled:opacity-50"
       >
         {form.formState.isSubmitting ? "Saving" : "Save perfume"}
       </button>

@@ -10,7 +10,7 @@ import { ProductMedia } from "@/components/storefront/product-media";
 const AUTOPLAY_MS = 5000;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const controlClass =
-  "inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream/60 text-ink backdrop-blur transition hover:bg-brass hover:text-cream disabled:opacity-40";
+  "inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper text-plum shadow-soft transition hover:bg-primary hover:text-white disabled:opacity-40";
 
 function subscribeMotion(onChange: () => void) {
   const media = window.matchMedia(motionQuery);
@@ -118,11 +118,7 @@ export function HeroSlider({ slides }: { slides: HeroSlideProduct[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Top perfumes"
-      className={cn(
-        "relative aspect-[4/5] max-h-[80svh] w-full overflow-hidden bg-cream-deep",
-        count >= 2 && "md:aspect-[8/5]",
-        count >= 3 && "lg:aspect-[12/5]",
-      )}
+      className="blush-wash relative w-full overflow-hidden px-3 pt-4 pb-4 sm:px-6 sm:pt-6 lg:px-8"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setHovered(true);
       }}
@@ -134,128 +130,135 @@ export function HeroSlider({ slides }: { slides: HeroSlideProduct[] }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div
-        className="absolute inset-0 touch-pan-y"
-        aria-live={playing ? "off" : "polite"}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          swipeStart.current = null;
-        }}
-      >
-        {slides.map((slide, slideIndex) => {
-          const offset = (slideIndex - index + count) % count;
-          const active = offset < visible;
-          return (
-            <div
-              key={slide.id}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${slideIndex + 1} of ${count}`}
-              aria-hidden={!active}
-              inert={!active}
-              className={cn(
-                "absolute inset-y-0 left-0 w-full transition-[transform,opacity,visibility] duration-700 ease-in-out",
-                count >= 2 && "md:w-1/2",
-                count >= 3 && "lg:w-1/3",
-                offset === 0 && "visible z-10 translate-x-0 opacity-100",
-                offset === 1 && "invisible translate-x-full opacity-0 md:visible md:z-10 md:opacity-100",
-                offset === 2 &&
-                  "invisible translate-x-[200%] opacity-0 lg:visible lg:z-10 lg:opacity-100",
-                offset > 2 &&
-                  (offset === count - 1
-                    ? cn("invisible -translate-x-full opacity-0", backward && "transition-none")
-                    : cn("invisible translate-x-[300%] opacity-0", !backward && "transition-none")),
-              )}
-            >
-              <Link
-                href={`/product/${slide.slug}`}
-                prefetch={active ? undefined : false}
-                aria-label={slide.name}
-                draggable={false}
-                onClick={(event) => {
-                  if (swiped.current) {
-                    event.preventDefault();
-                    swiped.current = false;
-                  }
-                }}
-                className="absolute inset-0 block focus-visible:-outline-offset-4"
-              >
-                {active || offset < 3 || loaded.includes(slideIndex) ? (
-                  <ProductMedia
-                    src={slide.images[0] ?? null}
-                    alt={`${slide.name} perfume`}
-                    preload={slideIndex === 0}
-                    eager={active}
-                    sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
-                    fit="cover"
-                  />
-                ) : null}
-              </Link>
-            </div>
-          );
-        })}
-      </div>
-
-      {count > visible ? (
-        <>
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() => goTo(index - 1)}
-            className={cn(controlClass, "absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-6")}
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => goTo(index + 1)}
-            className={cn(controlClass, "absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-6")}
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden />
-          </button>
-          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center rounded-full bg-cream/60 pl-2 backdrop-blur">
-            {slides.map((slide, dot) => (
-              <button
+      <div className="relative mx-auto max-w-[90rem]">
+        <div
+          className={cn(
+            "relative aspect-[4/5] max-h-[75svh] w-full touch-pan-y overflow-hidden",
+            count >= 2 && "md:aspect-[8/5]",
+            count >= 3 && "lg:aspect-[12/5]",
+          )}
+          aria-live={playing ? "off" : "polite"}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            swipeStart.current = null;
+          }}
+        >
+          {slides.map((slide, slideIndex) => {
+            const offset = (slideIndex - index + count) % count;
+            const active = offset < visible;
+            return (
+              <div
                 key={slide.id}
-                type="button"
-                aria-label={`Show slide ${dot + 1}: ${slide.name}`}
-                aria-current={dot === index ? "true" : undefined}
-                onClick={() => goTo(dot)}
-                className="group inline-flex h-11 w-7 items-center justify-center sm:w-8"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${slideIndex + 1} of ${count}`}
+                aria-hidden={!active}
+                inert={!active}
+                className={cn(
+                  "absolute inset-y-0 left-0 w-full transition-[transform,opacity,visibility] duration-700 ease-in-out",
+                  count >= 2 && "md:w-1/2",
+                  count >= 3 && "lg:w-1/3",
+                  offset === 0 && "visible z-10 translate-x-0 opacity-100",
+                  offset === 1 && "invisible translate-x-full opacity-0 md:visible md:z-10 md:opacity-100",
+                  offset === 2 &&
+                    "invisible translate-x-[200%] opacity-0 lg:visible lg:z-10 lg:opacity-100",
+                  offset > 2 &&
+                    (offset === count - 1
+                      ? cn("invisible -translate-x-full opacity-0", backward && "transition-none")
+                      : cn("invisible translate-x-[300%] opacity-0", !backward && "transition-none")),
+                )}
               >
-                <span
-                  className={cn(
-                    "block h-1.5 rounded-full transition-all duration-300",
-                    dot === index ? "w-5 bg-brass" : "w-1.5 bg-ink/60 group-hover:bg-ink",
-                  )}
-                />
-              </button>
-            ))}
+                <Link
+                  href={`/product/${slide.slug}`}
+                  prefetch={active ? undefined : false}
+                  aria-label={slide.name}
+                  draggable={false}
+                  onClick={(event) => {
+                    if (swiped.current) {
+                      event.preventDefault();
+                      swiped.current = false;
+                    }
+                  }}
+                  className="group absolute inset-0 block overflow-hidden rounded-[2rem] bg-blush shadow-soft focus-visible:-outline-offset-4 md:inset-x-2"
+                >
+                  {active || offset < 3 || loaded.includes(slideIndex) ? (
+                    <ProductMedia
+                      src={slide.images[0] ?? null}
+                      alt={`${slide.name} perfume`}
+                      preload={slideIndex === 0}
+                      eager={active}
+                      sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
+                      fit="cover"
+                      zoom
+                    />
+                  ) : null}
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+
+        {count > visible ? (
+          <>
             <button
               type="button"
-              aria-label={paused || reducedMotion ? "Play slideshow" : "Pause slideshow"}
-              disabled={reducedMotion}
-              title={reducedMotion ? "Autoplay is off because reduced motion is enabled" : undefined}
-              onClick={(event) => {
-                setPaused((value) => !value);
-                if (paused && event.detail > 0) {
-                  event.currentTarget.blur();
-                  setFocused(false);
-                }
-              }}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-brass disabled:opacity-40"
+              aria-label="Previous slide"
+              onClick={() => goTo(index - 1)}
+              className={cn(controlClass, "absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-6")}
             >
-              {paused || reducedMotion ? (
-                <Play className="h-4 w-4" aria-hidden />
-              ) : (
-                <Pause className="h-4 w-4" aria-hidden />
-              )}
+              <ChevronLeft className="h-5 w-5" aria-hidden />
             </button>
-          </div>
-        </>
-      ) : null}
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={() => goTo(index + 1)}
+              className={cn(controlClass, "absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-6")}
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden />
+            </button>
+            <div className="mx-auto mt-4 flex w-fit items-center rounded-full bg-paper pl-2 shadow-soft">
+              {slides.map((slide, dot) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`Show slide ${dot + 1}: ${slide.name}`}
+                  aria-current={dot === index ? "true" : undefined}
+                  onClick={() => goTo(dot)}
+                  className="group inline-flex h-11 w-7 items-center justify-center sm:w-8"
+                >
+                  <span
+                    className={cn(
+                      "block h-1.5 rounded-full transition-all duration-300",
+                      dot === index ? "w-5 bg-brass" : "w-1.5 bg-ink/60 group-hover:bg-ink",
+                    )}
+                  />
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label={paused || reducedMotion ? "Play slideshow" : "Pause slideshow"}
+                disabled={reducedMotion}
+                title={reducedMotion ? "Autoplay is off because reduced motion is enabled" : undefined}
+                onClick={(event) => {
+                  setPaused((value) => !value);
+                  if (paused && event.detail > 0) {
+                    event.currentTarget.blur();
+                    setFocused(false);
+                  }
+                }}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:text-brass disabled:opacity-40"
+              >
+                {paused || reducedMotion ? (
+                  <Play className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Pause className="h-4 w-4" aria-hidden />
+                )}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }

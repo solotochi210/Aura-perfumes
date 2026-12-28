@@ -47,7 +47,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
         </div>
         <button
           type="button"
-          className="h-11 bg-ink px-5 text-sm text-cream"
+          className="btn-primary h-11 px-5 text-sm"
           onClick={() => {
             setEditing(null);
             setOpen(true);
@@ -57,7 +57,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
         </button>
       </div>
       {products.length === 0 ? (
-        <div className="border border-dashed border-line px-6 py-16 text-center">
+        <div className="border border-line px-6 py-16 text-center rounded-2xl bg-paper shadow-soft">
           <p className="font-serif text-3xl">No perfumes yet</p>
           <p className="mt-2 text-sm text-muted">Add the first bottle to open the shop.</p>
         </div>
@@ -78,7 +78,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
               <TableRow key={product.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <span className="relative h-16 w-12 shrink-0 overflow-hidden bg-[#f3ece3]">
+                    <span className="relative h-16 w-12 shrink-0 overflow-hidden bg-cream-deep rounded-xl">
                       {product.images[0] ? (
                         <Image
                           src={product.images[0]}
@@ -116,7 +116,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                     defaultValue={koboToNaira(product.price)}
                     type="number"
                     aria-label={`Price for ${product.name}`}
-                    className="h-10 w-28 border border-line bg-paper px-2 text-sm"
+                    className="h-10 w-28 border border-field bg-paper px-2 text-sm"
                     onBlur={(event) => {
                       const next = Number(event.target.value);
                       if (!Number.isFinite(next) || next === koboToNaira(product.price)) return;
@@ -125,7 +125,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                   />
                   <p className="mt-1 text-[11px] text-muted">{formatNaira(product.price)}</p>
                   {saleInfo(product.price, product.compareAtPrice) ? (
-                    <p className="text-[11px] text-brass">Sale · was {formatNaira(product.compareAtPrice ?? 0)}</p>
+                    <p className="text-[11px] text-brass-deep">Sale · was {formatNaira(product.compareAtPrice ?? 0)}</p>
                   ) : null}
                 </TableCell>
                 <TableCell>
@@ -134,7 +134,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                     defaultValue={koboToNaira(product.costPrice)}
                     type="number"
                     aria-label={`Cost for ${product.name}`}
-                    className="h-10 w-28 border border-line bg-paper px-2 text-sm"
+                    className="h-10 w-28 border border-field bg-paper px-2 text-sm"
                     onBlur={(event) => {
                       const next = Number(event.target.value);
                       if (!Number.isFinite(next) || next === koboToNaira(product.costPrice)) return;
@@ -145,7 +145,7 @@ export function ProductManager({ products }: { products: EditableProduct[] }) {
                 <TableCell>
                   <select
                     aria-label={`Stock for ${product.name}`}
-                    className="h-10 border border-line bg-paper px-2 text-sm"
+                    className="h-10 border border-field bg-paper px-2 text-sm"
                     value={product.stockStatus}
                     onChange={(event) => {
                       const stockStatus = event.target.value as StockStatus;

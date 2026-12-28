@@ -100,14 +100,14 @@ export default async function OrderPage({
     <div className="mx-auto max-w-2xl px-5 py-16">
       <OrderStatusRefresh active={order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION"} />
       {order.status === "PAID" || order.status === "FULFILLED" ? <OrderPaidCleanup /> : null}
-      <p className="text-xs uppercase tracking-[0.28em] text-brass">
+      <p className="text-xs uppercase tracking-[0.28em] text-brass-deep">
         {confirmed ? "Receipt" : `Payment ${order.publicRef}`}
       </p>
       <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customerName}.</h1>
       {confirmed ? (
         <ul className="mt-6 space-y-2">
           {perfumeNames.map((name, index) => (
-            <li key={`${name}-${index}`} className="font-serif text-3xl">
+            <li key={`${name}-${index}`} className="font-serif text-3xl text-plum">
               {name}
             </li>
           ))}
@@ -120,11 +120,11 @@ export default async function OrderPage({
       <p className="mt-6 text-sm leading-7 text-ink-soft">{nextStep}</p>
       <p className="mt-2 text-xs text-muted">{formatDateTime(order.createdAt)}</p>
       {order.refundRequired ? (
-        <p role="alert" className="mt-5 border border-danger/30 bg-danger/5 p-4 text-sm leading-6 text-danger">
+        <p role="alert" className="mt-5 border border-danger/30 bg-danger/5 p-4 text-sm leading-6 text-danger rounded-2xl">
           An additional or mismatched payment was detected. This order is flagged for refund review and will not be fulfilled more than once.
         </p>
       ) : null}
-      <ul className="mt-10 space-y-4 border-t border-line pt-6 text-sm">
+      <ul className="panel mt-10 space-y-4 p-6 text-sm">
         {order.items.map((item, index) => (
           <li key={`${item.name}-${index}`} className="flex justify-between gap-4">
             <span>
@@ -148,13 +148,13 @@ export default async function OrderPage({
       </div>
       <div className="mt-5 flex items-center justify-between">
         <span className="text-xs uppercase tracking-[0.16em] text-muted">Total</span>
-        <span className="font-serif text-3xl">{formatNaira(order.totalAmount)}</span>
+        <span className="font-serif text-3xl text-plum">{formatNaira(order.totalAmount)}</span>
       </div>
       {order.paymentMethod === "TRANSFER" &&
       (order.status === "PENDING" || order.status === "AWAITING_CONFIRMATION") &&
       settings.accountNumber ? (
-        <section className="mt-8 border border-brass/40 bg-paper p-5 text-sm leading-7">
-          <p className="text-xs uppercase tracking-[0.18em] text-brass">Bank transfer</p>
+        <section className="mt-8 border border-brass/40 bg-paper p-5 text-sm leading-7 rounded-3xl shadow-soft">
+          <p className="text-xs uppercase tracking-[0.18em] text-brass-deep">Bank transfer</p>
           <p className="mt-3">{settings.bankName}</p>
           <p>{settings.accountName}</p>
           <p className="font-medium">{settings.accountNumber}</p>
@@ -169,12 +169,12 @@ export default async function OrderPage({
           href={support}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 inline-flex h-12 items-center border border-ink px-5 text-sm"
+          className="mt-8 inline-flex h-12 items-center border border-plum px-5 text-sm rounded-full text-plum transition hover:bg-cream-deep"
         >
           Contact support on WhatsApp
         </a>
       ) : null}
-      <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-ink px-6 text-sm">
+      <Link href="/shop" className="mt-10 inline-flex h-12 items-center border border-plum px-6 text-sm rounded-full text-plum transition hover:bg-cream-deep">
         Continue browsing
       </Link>
     </div>
