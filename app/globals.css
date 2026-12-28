@@ -66,6 +66,12 @@ body:has(.admin-theme) {
   color: var(--color-ivory);
 }
 
+.footer-glow {
+  background:
+    radial-gradient(ellipse at top left, rgb(184 58 98 / 0.2), transparent 55%),
+    linear-gradient(160deg, var(--color-plum) 0%, #3a1234 100%);
+}
+
 .blush-wash {
   background: linear-gradient(135deg, var(--color-blush) 0%, #fdeee9 45%, var(--color-ivory) 100%);
 }

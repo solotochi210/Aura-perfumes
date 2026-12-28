@@ -25,20 +25,27 @@ const legalLinks = [
   { href: "/terms", label: "Terms" },
 ];
 
-const headingClass = "text-[11px] font-medium uppercase tracking-[0.2em] text-gold";
-const linkClass = "inline-flex min-h-8 items-center text-sm text-ink-soft transition hover:text-gold";
-const contactClass = "inline-flex min-h-8 items-center gap-2.5 text-sm text-ink-soft transition hover:text-gold";
-const iconClass = "h-4 w-4 shrink-0 text-gold";
+const linkClass =
+  "inline-flex min-h-7 items-center text-[13px] text-ink-soft transition duration-200 hover:translate-x-0.5 hover:text-gold";
+const contactClass = "inline-flex min-h-7 items-center gap-2 text-[13px] text-ink-soft transition hover:text-gold";
+const iconClass = "h-3.5 w-3.5 shrink-0 text-gold";
 const socialClass =
-  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 text-ivory transition hover:border-gold hover:bg-gold hover:text-plum";
+  "inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 bg-ivory/5 text-ivory transition hover:border-gold hover:bg-gold hover:text-plum";
+
+function FooterHeading({ id, children }: { id?: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.22em] text-gold">
+      <span className="h-1 w-1 rotate-45 bg-gold" aria-hidden />
+      {children}
+    </p>
+  );
+}
 
 function FooterNav({ id, title, links }: { id: string; title: string; links: { href: string; label: string }[] }) {
   return (
-    <nav aria-labelledby={id}>
-      <p id={id} className={headingClass}>
-        {title}
-      </p>
-      <ul className="mt-2">
+    <nav aria-labelledby={id} className="md:pt-3">
+      <FooterHeading id={id}>{title}</FooterHeading>
+      <ul className="mt-1.5">
         {links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} className={linkClass}>
@@ -57,16 +64,21 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="on-plum border-t-2 border-gold">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-6 gap-y-5 px-4 py-7 sm:px-6 md:grid-cols-[1fr_1fr_1.6fr] lg:grid-cols-[1.3fr_0.8fr_0.8fr_1.4fr] lg:gap-x-10 lg:px-8 lg:py-10">
+    <footer className="on-plum footer-glow relative overflow-hidden rounded-t-[2rem]">
+      <span
+        className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent sm:inset-x-24"
+        aria-hidden
+      />
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-6 gap-y-4 px-4 pt-6 pb-8 sm:px-6 md:grid-cols-[1fr_1fr_1.7fr] lg:grid-cols-[1.2fr_0.75fr_0.75fr_1.5fr] lg:items-start lg:gap-x-10 lg:px-8 lg:pt-7">
         <div className="col-span-2 flex items-center justify-between gap-4 md:col-span-3 lg:col-span-1 lg:block">
           <div>
             <Link href="/" className="font-serif text-3xl leading-none font-semibold text-ivory">
               {settings.businessName}
             </Link>
-            <p className="mt-2 max-w-xs text-sm leading-6 text-ink-soft">{settings.tagline}</p>
+            <span className="mt-2 hidden h-px w-10 bg-gold lg:block" aria-hidden />
+            <p className="mt-1 max-w-xs font-serif text-base leading-6 text-ink-soft italic lg:mt-2">{settings.tagline}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2 lg:mt-4">
+          <div className="flex shrink-0 items-center gap-2 lg:mt-3">
             <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className={socialClass} aria-label="Instagram">
               <InstagramIcon />
             </a>
@@ -79,9 +91,9 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
         <FooterNav id="footer-shop" title="Shop" links={shopLinks} />
         <FooterNav id="footer-care" title="Customer care" links={careLinks} />
 
-        <div className="col-span-2 min-w-0 border-t border-line pt-5 md:col-span-1 md:border-0 md:pt-0">
-          <p className={headingClass}>Contact</p>
-          <ul className="mt-2 flex flex-wrap gap-x-5 md:block">
+        <div className="col-span-2 min-w-0 rounded-2xl border border-gold/20 bg-black/15 px-4 py-3 md:col-span-1">
+          <FooterHeading>Contact</FooterHeading>
+          <ul className="mt-1 flex flex-wrap gap-x-4 md:block">
             <li className="w-full">
               <a href={`mailto:${CONTACT.email}`} className={`${contactClass} break-all`}>
                 <Mail className={iconClass} aria-hidden />
@@ -104,26 +116,29 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
                 </a>
               </li>
             ) : null}
-            <li className="flex w-full items-start gap-2.5 pt-1.5 text-sm leading-6 text-ink-soft">
-              <MapPin className={`${iconClass} mt-1`} aria-hidden />
+            <li className="mt-1 flex w-full items-start gap-2 border-t border-line pt-2 text-[13px] leading-5 text-ink-soft">
+              <MapPin className={`${iconClass} mt-0.5`} aria-hidden />
               <address className="not-italic">
-                <span className="block">{CONTACT.lagos}</span>
-                <span className="block">Benin City: {CONTACT.benin}</span>
+                {CONTACT.lagos}
+                <span className="px-1.5 text-gold" aria-hidden>
+                  ·
+                </span>
+                Benin City: {CONTACT.benin}
               </address>
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-line bg-black/15">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 py-3 pr-20 pl-4 text-xs text-muted sm:pl-6 lg:pl-8 2xl:pr-8">
+      <div className="border-t border-line bg-black/20">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 py-2 pr-20 pl-4 text-xs text-muted sm:pl-6 lg:pl-8 2xl:pr-8">
           <p>
             © {year} {settings.businessName}
           </p>
           <ul className="flex items-center gap-5">
             {legalLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="inline-flex min-h-8 items-center transition hover:text-gold">
+                <Link href={link.href} className="inline-flex min-h-7 items-center transition hover:text-gold">
                   {link.label}
                 </Link>
               </li>
