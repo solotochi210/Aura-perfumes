@@ -7,6 +7,7 @@ export function ProductMedia({
   sizes,
   zoom = false,
   fit = "cover",
+  eager = false,
 }: {
   src: string | null;
   alt: string;
@@ -14,6 +15,7 @@ export function ProductMedia({
   sizes: string;
   zoom?: boolean;
   fit?: "cover" | "contain";
+  eager?: boolean;
 }) {
   if (!src) {
     return (
@@ -40,6 +42,7 @@ export function ProductMedia({
       alt={alt}
       fill
       preload={preload}
+      loading={eager && !preload ? "eager" : undefined}
       fetchPriority={preload ? "high" : "auto"}
       sizes={sizes}
       quality={75}

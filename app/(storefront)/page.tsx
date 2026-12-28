@@ -117,13 +117,8 @@ export default async function HomePage() {
           slides={slides.map((slide) => ({
             id: slide.id,
             name: slide.name,
-            price: slide.price,
-            compareAtPrice: slide.compareAtPrice,
-            stockStatus: slide.stockStatus,
-            images: slide.images.slice(0, 1),
-            category: slide.category,
             slug: slide.slug,
-            sizeMl: slide.sizeMl,
+            images: slide.images.slice(0, 1),
           }))}
         />
       ) : (
